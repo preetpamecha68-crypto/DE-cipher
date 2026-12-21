@@ -3,6 +3,7 @@
   "use strict";
 
   const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
 
   const SECRET_PHRASE = "OPEN THE VAULT";
 
@@ -17,12 +18,9 @@
     vigenere: "YTCX XFO ZYEPR"
   };
 
-  // --------------------------------------------------
+  // ==================================================
   // INITIAL SETUP
-  // --------------------------------------------------
-
-  $("#sessionId").textContent =
-    "DC-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  // ==================================================
 
   const intro = $("#intro");
   const mission = $("#mission");
@@ -31,10 +29,13 @@
   let decoded = "";
   let recoveredMessage = "";
 
+  $("#sessionId").textContent =
+    "DC-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+
   function updateProgress(stage) {
     currentStage = stage;
 
-    document.querySelectorAll(".progress-step").forEach((element) => {
+    $$(".progress-step").forEach((element) => {
       const step = Number(element.dataset.step);
 
       element.classList.toggle("current", step === stage);
@@ -42,15 +43,23 @@
       element.classList.toggle("locked", step > stage);
     });
 
-    document.querySelectorAll(".stage-panel").forEach((element) => {
-      element.classList.toggle("active", element.id === "stage" + stage);
+    $$(".stage-panel").forEach((element) => {
+      element.classList.toggle(
+        "active",
+        element.id === "stage" + stage
+      );
     });
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   }
 
   function toast(message) {
     const element = $("#toast");
+
+    if (!element) return;
 
     element.textContent = message;
     element.classList.add("show");
@@ -68,12 +77,13 @@
 
     window.scrollTo(0, 0);
 
+    updateProgress(1);
     initPath();
   });
 
-  // --------------------------------------------------
+  // ==================================================
   // STAGE 01: CIRCUIT HACKING
-  // --------------------------------------------------
+  // ==================================================
 
   const MAZE_SIZE = 9;
 
@@ -87,8 +97,10 @@
   let mazeFailed = false;
 
   function stopHackTimers() {
-    clearInterval(hackClock);
-    hackClock = null;
+    if (hackClock !== null) {
+      clearInterval(hackClock);
+      hackClock = null;
+    }
   }
 
   function makeMaze(size) {
@@ -106,7 +118,8 @@
     visited.add("0,0");
     grid[1][1] = 1;
 
-    while (stack.length) {
+    // Generate a connected maze using randomized DFS.
+    while (stack.length > 0) {
       const [x, y] = stack[stack.length - 1];
 
       const options = [
@@ -122,7 +135,7 @@
         !visited.has(`${nx},${ny}`)
       );
 
-      if (!options.length) {
+      if (options.length === 0) {
         stack.pop();
         continue;
       }
@@ -157,7 +170,7 @@
   function renderCircuit() {
     const board = $("#pathBoard");
 
-    if (!maze || !board) return;
+    if (!board || !maze) return;
 
     board.innerHTML = "";
 
@@ -205,7 +218,7 @@
       ? "CIRCUIT BREACH // RESTART"
       : hackStarted
         ? "SINGLE BOARD // SIGNAL ACTIVE"
-        : "SINGLE BOARD // AWAITING INPUT";
+        : "PRESS A DIRECTION TO BEGIN";
 
     $("#moveCount").textContent =
       String(hackMoves).padStart(2, "0");
@@ -243,7 +256,7 @@
 
     renderCircuit();
 
-    toast(message || "CIRCUIT BREACH // RESTART REQUIRED");
+    toast(message || "CIRCUIT BREACH // RESET REQUIRED");
   }
 
   function startHackClock() {
@@ -262,21 +275,15 @@
     }, 1000);
   }
 
-  function steerSignal(direction) {
+  function moveSignal(direction) {
     if (
       currentStage !== 1 ||
+      !hackStarted ||
       mazeFailed ||
-      !signal ||
-      !hackStarted
+      !signal
     ) {
       return;
     }
-
-    moveSignal(direction);
-  }
-
-  function moveSignal(direction) {
-    if (!hackStarted || mazeFailed || !signal) return;
 
     const directions = {
       up: [0, -1],
@@ -292,17 +299,19 @@
     const nextX = signal.x + delta[0];
     const nextY = signal.y + delta[1];
 
+    // Any wall collision fails the current attempt.
     if (
       nextX < 0 ||
       nextY < 0 ||
       nextX >= maze.cols ||
       nextY >= maze.rows ||
-      !maze.grid[nextY][nextX]
+      maze.grid[nextY][nextX] === 0
     ) {
       failMaze("SIGNAL HIT THE CIRCUIT // BOARD RESET REQUIRED");
       return;
     }
 
+    // Exactly one movement per player input.
     signal.x = nextX;
     signal.y = nextY;
 
@@ -328,6 +337,18 @@
     renderCircuit();
   }
 
+  function handleDirection(direction) {
+    if (currentStage !== 1 || mazeFailed) return;
+
+    // First input starts the timer and moves one cell.
+    if (!hackStarted) {
+      hackStarted = true;
+      startHackClock();
+    }
+
+    moveSignal(direction);
+  }
+
   function initPath() {
     stopHackTimers();
 
@@ -342,14 +363,9 @@
       "READ INSTRUCTIONS // PRESS A DIRECTION TO BEGIN";
   }
 
-  document.querySelectorAll("[data-dir]").forEach((button) => {
+  $$("[data-dir]").forEach((button) => {
     button.addEventListener("click", () => {
-      if (!hackStarted && !mazeFailed && currentStage === 1) {
-        hackStarted = true;
-        startHackClock();
-      }
-
-      steerSignal(button.dataset.dir);
+      handleDirection(button.dataset.dir);
     });
   });
 
@@ -367,12 +383,7 @@
 
     event.preventDefault();
 
-    if (!hackStarted && !mazeFailed) {
-      hackStarted = true;
-      startHackClock();
-    }
-
-    steerSignal(direction);
+    handleDirection(direction);
   });
 
   $("#resetPath").addEventListener("click", () => {
@@ -385,9 +396,14 @@
       "BOARD RESET // PRESS A DIRECTION TO BEGIN";
   });
 
-  // --------------------------------------------------
-  // STAGE 02: DECRYPTION TERMINAL
-  // --------------------------------------------------
+  // ==================================================
+  // STAGE 02: CIPHER DECODERS
+  // ==================================================
+
+  // MORSE CODE
+  // Supports letters, numbers, punctuation and word separators.
+  // One space separates symbols.
+  // Two or more spaces or / separates words.
 
   function decodeMorse(input) {
     const morseMap = {
@@ -449,34 +465,50 @@
       ".--.-.": "@"
     };
 
-    const cleanInput = input.trim();
+    const cleanInput = input
+      .replace(/\t/g, " ")
+      .replace(/\r/g, "\n")
+      .trim();
 
     if (!cleanInput) {
-      throw Error("Enter some Morse code first.");
+      throw Error("ENTER MORSE CODE FIRST.");
     }
 
-    // A slash or two or more spaces separates words.
-    const words = cleanInput.split(/\s*\/\s*|\s{2,}/);
+    // Normalize line breaks into word separators.
+    const normalized = cleanInput.replace(/\n+/g, " / ");
 
-    return words.map(word => {
-      return word.trim().split(/\s+/).map(symbol => {
-        if (!morseMap[symbol]) {
-          throw Error("Invalid Morse symbol: " + symbol);
+    const words = normalized.split(/\s*\/\s*|\s{2,}/);
+
+    return words.map((word) => {
+      const symbols = word.trim().split(/\s+/).filter(Boolean);
+
+      if (symbols.length === 0) return "";
+
+      return symbols.map((symbol) => {
+        if (!Object.prototype.hasOwnProperty.call(morseMap, symbol)) {
+          throw Error("INVALID MORSE SYMBOL: " + symbol);
         }
 
         return morseMap[symbol];
       }).join("");
-    }).join(" ");
+    }).filter(Boolean).join(" ");
   }
 
+  // A1Z26
   function decodeA1(input) {
-    return input.trim()
+    const clean = input.trim();
+
+    if (!clean) {
+      throw Error("ENTER A1Z26 CODE FIRST.");
+    }
+
+    return clean
       .split(/\s*\/\s*/)
-      .map(word =>
-        word.trim()
-          .split(/[\s,-]+/)
+      .map((word) => {
+        return word.trim()
+          .split(/[\s,;-]+/)
           .filter(Boolean)
-          .map(number => {
+          .map((number) => {
             const value = Number(number);
 
             if (
@@ -484,18 +516,19 @@
               value < 1 ||
               value > 26
             ) {
-              throw Error("A1Z26 values must be between 1 and 26.");
+              throw Error("A1Z26 VALUES MUST BE BETWEEN 1 AND 26.");
             }
 
             return String.fromCharCode(64 + value);
           })
-          .join("")
-      )
+          .join("");
+      })
       .join(" ");
   }
 
+  // CAESAR CIPHER
   function shiftText(input, amount) {
-    return input.replace(/[a-z]/gi, character => {
+    return input.replace(/[a-z]/gi, (character) => {
       const base = character === character.toUpperCase()
         ? 65
         : 97;
@@ -506,8 +539,9 @@
     });
   }
 
+  // ATBASH
   function decodeAtbash(input) {
-    return input.replace(/[a-z]/gi, character => {
+    return input.replace(/[a-z]/gi, (character) => {
       const base = character === character.toUpperCase()
         ? 65
         : 97;
@@ -518,61 +552,75 @@
     });
   }
 
+  // BINARY
   function decodeBinary(input) {
-    return input.trim()
-      .split(/\s+/)
-      .map(binary => {
-        if (!/^[01]{8}$/.test(binary)) {
-          throw Error(
-            "Binary must be entered as 8-bit groups separated by spaces."
-          );
-        }
+    const clean = input.trim().replace(/[,;\r\n]+/g, " ");
 
-        return String.fromCharCode(parseInt(binary, 2));
-      })
-      .join("");
+    if (!clean) {
+      throw Error("ENTER BINARY CODE FIRST.");
+    }
+
+    return clean.split(/\s+/).map((binary) => {
+      if (!/^[01]{8}$/.test(binary)) {
+        throw Error(
+          "BINARY MUST USE 8-BIT GROUPS SEPARATED BY SPACES."
+        );
+      }
+
+      return String.fromCharCode(parseInt(binary, 2));
+    }).join("");
   }
 
+  // ASCII DECIMAL
   function decodeAscii(input) {
-    return input.trim()
-      .split(/[\s,]+/)
-      .map(number => {
-        const value = Number(number);
+    const clean = input.trim().replace(/[,;\r\n]+/g, " ");
 
-        if (
-          !Number.isInteger(value) ||
-          value < 0 ||
-          value > 65535
-        ) {
-          throw Error("Enter valid decimal ASCII values.");
-        }
+    if (!clean) {
+      throw Error("ENTER ASCII VALUES FIRST.");
+    }
 
-        return String.fromCharCode(value);
-      })
-      .join("");
+    return clean.split(/\s+/).map((number) => {
+      const value = Number(number);
+
+      if (
+        !Number.isInteger(value) ||
+        value < 0 ||
+        value > 65535
+      ) {
+        throw Error("ENTER VALID DECIMAL ASCII VALUES.");
+      }
+
+      return String.fromCharCode(value);
+    }).join("");
   }
 
+  // HEXADECIMAL
   function decodeHex(input) {
-    const clean = input.replace(/\s+/g, "").replace(/0x/gi, "");
+    const clean = input
+      .replace(/0x/gi, "")
+      .replace(/[,;\r\n]+/g, " ")
+      .replace(/\s+/g, "");
 
     if (
+      !clean ||
       clean.length % 2 !== 0 ||
       !/^[0-9a-f]+$/i.test(clean)
     ) {
       throw Error(
-        "Enter hexadecimal pairs, for example 4F 50 45 4E."
+        "ENTER VALID HEX PAIRS, FOR EXAMPLE 4F 50 45 4E."
       );
     }
 
     return clean.match(/.{2}/g)
-      .map(pair => String.fromCharCode(parseInt(pair, 16)))
+      .map((pair) => String.fromCharCode(parseInt(pair, 16)))
       .join("");
   }
 
+  // VIGENERE
   function decodeVigenere(input, key = "KEY") {
     let index = 0;
 
-    return input.replace(/[a-z]/gi, character => {
+    return input.replace(/[a-z]/gi, (character) => {
       const base = character === character.toUpperCase()
         ? 65
         : 97;
@@ -586,47 +634,39 @@
     });
   }
 
+  // MAIN DECODER
   function decode(type, input) {
-    const text = input.trim();
-
     switch (type) {
       case "morse":
-        return decodeMorse(text);
+        return decodeMorse(input);
 
       case "a1z26":
-        return decodeA1(
-          text.replace(/[;,]+/g, " ")
-        );
+        return decodeA1(input);
 
       case "binary":
-        return decodeBinary(
-          text.replace(/[\r\n,]+/g, " ").replace(/\s+/g, " ")
-        );
+        return decodeBinary(input);
 
       case "caesar":
-        return shiftText(text, -3);
+        return shiftText(input.trim(), -3);
 
       case "atbash":
-        return decodeAtbash(text);
+        return decodeAtbash(input.trim());
 
       case "ascii":
-        return decodeAscii(
-          text.replace(/[,;\r\n]+/g, " ").replace(/\s+/g, " ")
-        );
+        return decodeAscii(input);
 
       case "hex":
-        return decodeHex(
-          text.replace(/[,;\r\n]+/g, " ")
-        );
+        return decodeHex(input);
 
       case "vigenere":
-        return decodeVigenere(text);
+        return decodeVigenere(input.trim());
 
       default:
-        throw Error("Choose a cipher.");
+        throw Error("SELECT A VALID CIPHER.");
     }
   }
 
+  // LOAD EXAMPLE
   $("#exampleBtn").addEventListener("click", () => {
     const type = $("#cipherType").value;
 
@@ -634,6 +674,7 @@
     $("#decodeError").textContent = "";
   });
 
+  // CHANGE CIPHER
   $("#cipherType").addEventListener("change", () => {
     const type = $("#cipherType").value;
 
@@ -645,50 +686,66 @@
       'AWAITING INPUT<span class="cursor">_</span>';
 
     $("#copyDecoded").disabled = true;
+
+    decoded = "";
   });
+
+  // DECRYPT
+  // The actual answer is NEVER displayed here.
+  // The decoded message is checked internally.
 
   $("#decryptBtn").addEventListener("click", () => {
     $("#decodeError").textContent = "";
 
     try {
-      const type = $("#cipherType").value;
+      decoded = decode(
+        $("#cipherType").value,
+        $("#cipherInput").value
+      ).trim();
 
-      decoded = decode(type, $("#cipherInput").value).trim();
+      $("#copyDecoded").disabled = true;
 
-      $("#copyDecoded").disabled = false;
+      // Keep the decrypted message sealed.
+      $("#decodedText").textContent =
+        "CONTENT SEALED // FRAGMENT RECOVERY REQUIRED";
 
-      // Display all decoded messages, including arbitrary Morse messages.
-      $("#decodedText").textContent = decoded;
-
-      // Only the required mission phrase unlocks Stage 03.
+      // Only the correct mission phrase unlocks Stage 03.
       if (decoded.toUpperCase() === SECRET_PHRASE) {
         toast("TRANSMISSION VERIFIED");
 
         updateProgress(3);
 
         initPuzzle();
+      } else {
+        $("#decodeError").textContent =
+          "MESSAGE DOES NOT MATCH THE REQUIRED TRANSMISSION. CHECK THE CIPHER AND INPUT.";
       }
 
     } catch (error) {
-      $("#decodeError").textContent = error.message;
+      decoded = "";
+
       $("#copyDecoded").disabled = true;
+
+      $("#decodeError").textContent = error.message;
     }
   });
 
-  $("#copyDecoded").addEventListener("click", () => {
-    if (!decoded) return;
+  // Copy remains disabled in mission mode so the answer
+  // cannot be copied directly from the decryption terminal.
+  $("#copyDecoded").disabled = true;
 
-    navigator.clipboard?.writeText(decoded)
-      .then(() => toast("MESSAGE COPIED"))
-      .catch(() => toast("COPY NOT AVAILABLE"));
+  $("#copyDecoded").addEventListener("click", () => {
+    toast("CONTENT SEALED // COMPLETE FRAGMENT RECOVERY");
   });
 
-  // --------------------------------------------------
-  // STAGE 03: TEXT FRAGMENT RECOVERY
-  // --------------------------------------------------
+  // ==================================================
+  // STAGE 03: RECTANGULAR TEXT FRAGMENT PUZZLE
+  // ==================================================
 
   let pieces = [];
+  let activeDrag = null;
 
+  // Six fragments that reconstruct OPEN THE VAULT.
   const fragmentCuts = [0, 2, 5, 7, 9, 11];
 
   function splitRecoveredMessage(message) {
@@ -702,14 +759,32 @@
     );
   }
 
+  function shuffleArray(array) {
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+  }
+
   function initPuzzle() {
     const board = $("#puzzleBoard");
     const tray = $("#pieceTray");
+
+    if (!board || !tray) {
+      console.error("Puzzle board or fragment tray is missing from HTML.");
+      return;
+    }
 
     board.innerHTML = "";
     tray.innerHTML = "";
 
     pieces = [];
+    activeDrag = null;
 
     recoveredMessage = decoded.trim();
 
@@ -721,6 +796,7 @@
     board.style.gridTemplateRows =
       "repeat(2, minmax(0, 1fr))";
 
+    // Create six empty rectangular slots.
     fragments.forEach((fragment, index) => {
       const slot = document.createElement("div");
 
@@ -739,12 +815,13 @@
       board.appendChild(slot);
     });
 
-    const shuffled = fragments
-      .map((text, index) => ({
+    // Shuffle the six fragments.
+    const shuffled = shuffleArray(
+      fragments.map((text, index) => ({
         text,
         index
       }))
-      .sort(() => Math.random() - 0.5);
+    );
 
     shuffled.forEach(({ text, index }) => {
       const holder = document.createElement("div");
@@ -755,12 +832,15 @@
 
       tile.type = "button";
       tile.className = "text-fragment";
+
+      // The fragment is displayed, not the full answer.
       tile.textContent = text.trim();
+
       tile.dataset.index = String(index);
 
       tile.setAttribute(
         "aria-label",
-        `Message fragment ${index + 1}: ${text.trim()}`
+        `Message fragment ${index + 1}`
       );
 
       holder.appendChild(tile);
@@ -782,7 +862,7 @@
     updatePuzzleStatus();
   }
 
-  function returnFragmentHome(record) {
+  function resetDraggedTile(record) {
     const tile = record.el;
 
     tile.classList.remove("dragging");
@@ -800,13 +880,15 @@
   }
 
   function placeFragment(record) {
+    if (record.placed) return;
+
     const board = $("#puzzleBoard");
 
     const slot = board.querySelector(
       `.text-puzzle-slot[data-index="${record.index}"]`
     );
 
-    if (!slot || record.placed) return;
+    if (!slot) return;
 
     const tile = record.el;
 
@@ -834,7 +916,7 @@
 
     updatePuzzleStatus();
 
-    if (pieces.every(piece => piece.placed)) {
+    if (pieces.length === 6 && pieces.every(piece => piece.placed)) {
       completeRecovery();
     }
   }
@@ -842,28 +924,23 @@
   function enableTextFragmentDrag(record) {
     const tile = record.el;
 
-    let dragging = false;
-
-    let startX = 0;
-    let startY = 0;
-
-    let originX = 0;
-    let originY = 0;
-
-    tile.addEventListener("pointerdown", event => {
-      if (record.placed) return;
+    tile.addEventListener("pointerdown", (event) => {
+      if (record.placed || currentStage !== 3 || activeDrag) {
+        return;
+      }
 
       event.preventDefault();
 
       const rect = tile.getBoundingClientRect();
 
-      startX = event.clientX;
-      startY = event.clientY;
-
-      originX = rect.left;
-      originY = rect.top;
-
-      dragging = true;
+      activeDrag = {
+        record,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        originX: rect.left,
+        originY: rect.top
+      };
 
       tile.classList.add("dragging");
 
@@ -876,72 +953,84 @@
       tile.style.zIndex = "1000";
 
       document.body.appendChild(tile);
-
-      tile.setPointerCapture(event.pointerId);
-    });
-
-    tile.addEventListener("pointermove", event => {
-      if (!dragging) return;
-
-      tile.style.left =
-        `${originX + event.clientX - startX}px`;
-
-      tile.style.top =
-        `${originY + event.clientY - startY}px`;
-    });
-
-    tile.addEventListener("pointerup", event => {
-      if (!dragging) return;
-
-      dragging = false;
-
-      const board = $("#puzzleBoard");
-      const rect = board.getBoundingClientRect();
-
-      const x = event.clientX;
-      const y = event.clientY;
-
-      const col = Math.floor(
-        (x - rect.left) / (rect.width / 3)
-      );
-
-      const row = Math.floor(
-        (y - rect.top) / (rect.height / 2)
-      );
-
-      const target = row * 3 + col;
-
-      const isInsideBoard =
-        x >= rect.left &&
-        x <= rect.right &&
-        y >= rect.top &&
-        y <= rect.bottom;
-
-      if (
-        isInsideBoard &&
-        col >= 0 &&
-        col < 3 &&
-        row >= 0 &&
-        row < 2 &&
-        target === record.index &&
-        !record.placed
-      ) {
-        placeFragment(record);
-      } else {
-        returnFragmentHome(record);
-
-        toast("FRAGMENT DOES NOT MATCH THAT POSITION");
-      }
-    });
-
-    tile.addEventListener("pointercancel", () => {
-      if (!dragging) return;
-
-      dragging = false;
-
-      returnFragmentHome(record);
     });
   }
+
+  // Global pointer movement keeps dragging reliable even
+  // when the pointer moves outside the fragment itself.
+
+  document.addEventListener("pointermove", (event) => {
+    if (!activeDrag) return;
+
+    if (event.pointerId !== activeDrag.pointerId) return;
+
+    const { record, startX, startY, originX, originY } = activeDrag;
+
+    record.el.style.left =
+      `${originX + event.clientX - startX}px`;
+
+    record.el.style.top =
+      `${originY + event.clientY - startY}px`;
+  });
+
+  document.addEventListener("pointerup", (event) => {
+    if (!activeDrag) return;
+
+    if (event.pointerId !== activeDrag.pointerId) return;
+
+    const record = activeDrag.record;
+
+    activeDrag = null;
+
+    const board = $("#puzzleBoard");
+    const rect = board.getBoundingClientRect();
+
+    const x = event.clientX;
+    const y = event.clientY;
+
+    const insideBoard =
+      x >= rect.left &&
+      x <= rect.right &&
+      y >= rect.top &&
+      y <= rect.bottom;
+
+    if (!insideBoard) {
+      resetDraggedTile(record);
+      return;
+    }
+
+    const col = Math.min(
+      2,
+      Math.max(0, Math.floor((x - rect.left) / (rect.width / 3)))
+    );
+
+    const row = Math.min(
+      1,
+      Math.max(0, Math.floor((y - rect.top) / (rect.height / 2)))
+    );
+
+    const targetIndex = row * 3 + col;
+
+    if (targetIndex === record.index && !record.placed) {
+      placeFragment(record);
+    } else {
+      resetDraggedTile(record);
+
+      toast("FRAGMENT DOES NOT MATCH THAT POSITION");
+    }
+  });
+
+  document.addEventListener("pointercancel", (event) => {
+    if (!activeDrag) return;
+
+    if (event.pointerId !== activeDrag.pointerId) return;
+
+    const record = activeDrag.record;
+
+    activeDrag = null;
+
+    resetDraggedTile(record);
+  });
 
   function updatePuzzleStatus() {
     const count = pieces.filter(
@@ -952,9 +1041,23 @@
       `${count} / ${pieces.length} PLACED`;
   }
 
-  // --------------------------------------------------
-  // RECOVERY MODAL AND FINAL EXTRACTION
-  // --------------------------------------------------
+  // Shuffle only when no fragments have been placed.
+  $("#shufflePuzzle").addEventListener("click", () => {
+    if (currentStage !== 3) return;
+
+    if (pieces.some(piece => piece.placed)) {
+      toast("RESTART THE STAGE TO SHUFFLE");
+      return;
+    }
+
+    initPuzzle();
+
+    toast("FRAGMENTS SHUFFLED");
+  });
+
+  // ==================================================
+  // RECOVERY MODAL
+  // ==================================================
 
   function completeRecovery() {
     $("#puzzleStatus").textContent =
@@ -963,6 +1066,7 @@
     $("#recoveryTitle").textContent =
       "TRANSMISSION RECOVERED";
 
+    // This is the FIRST time the complete message is shown.
     $("#recoveryAnswer").textContent =
       recoveredMessage;
 
@@ -971,6 +1075,7 @@
     $("#recoveryContinue").onclick = () => {
       $("#recoveryModal").classList.remove("show");
 
+      // No second code or password is required.
       updateProgress(4);
 
       $("#finalFeedback").textContent =
@@ -981,18 +1086,9 @@
       if (finalState) {
         finalState.classList.add("show");
       }
+
+      toast("ACCESS GRANTED");
     };
   }
-
-  $("#shufflePuzzle").addEventListener("click", () => {
-    if (pieces.some(piece => piece.placed)) {
-      toast("RESTART THE STAGE TO SHUFFLE");
-      return;
-    }
-
-    initPuzzle();
-
-    toast("FRAGMENTS SHUFFLED");
-  });
 
 })();
