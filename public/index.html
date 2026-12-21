@@ -60,20 +60,20 @@
 
       <article id="stage1" class="stage-panel active">
         <div class="stage-heading"><div><p class="overline">PROTOCOL 01 / NAVIGATION</p><h3>ENTRY <em>PROTOCOL</em></h3></div><span class="stage-number">01—04</span></div>
-        <p class="stage-intro">Navigate the signal through a hidden route. The map will not show you the way: test your direction, track your progress and reach the exit before the signal times out.</p>
+        <p class="stage-intro">A live signal is moving through a circuit. Steer it through three increasingly difficult circuit boards. If it touches a wall, restart the current board.</p>
         <div class="game-layout">
           <div class="path-board-wrap">
-            <div class="board-label"><span>NAVIGATION GRID // LIVE</span><span id="pathStatus">SIGNAL STANDBY</span></div>
-            <div id="pathBoard" class="path-board" aria-label="Directional path game"></div>
+            <div class="board-label"><span>VLSI CIRCUIT BREAKER // LIVE SIGNAL</span><span id="pathStatus">SIGNAL STANDBY</span></div>
+            <div id="pathBoard" class="circuit-board" aria-label="Moving signal circuit maze"></div>
             <div class="path-controls">
-              <div class="key-hint">KEYBOARD <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></div>
+              <div class="key-hint">STEER THE MOVING SIGNAL <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></div>
               <div class="dpad">
                 <button data-dir="up" aria-label="Move up">↑</button>
                 <div><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
               </div>
             </div>
           </div>
-          <aside class="game-aside"><div class="aside-label">OBJECTIVE</div><div class="objective-icon">⌁</div><h4>CONNECT THE SIGNAL</h4><p>Find the concealed route from IN to OUT. The route is not displayed. Correct inputs have a short signal lock between moves.</p><div class="stat-row"><span>TIME LIMIT</span><b>60 SEC</b></div><div class="stat-row"><span>MOVES</span><b id="moveCount">00</b></div><button id="resetPath" class="ghost-btn">↻ RESTART ROUTE</button></aside>
+          <aside class="game-aside"><div class="aside-label">OBJECTIVE</div><div class="objective-icon">⌁</div><h4>VLSI CIRCUIT BREAKER</h4><p>Guide the continuously moving signal through the circuit. Turn before it hits a wall. Clear all three boards to breach the system.</p><div class="stat-row"><span>BOARD</span><b id="levelCount">01 / 03</b></div><div class="stat-row"><span>TIME LEFT</span><b id="timeCount">60 SEC</b></div><div class="stat-row"><span>STEPS</span><b id="moveCount">00</b></div><button id="resetPath" class="ghost-btn">↻ RESTART BOARD</button></aside>
         </div>
       </article>
 
@@ -92,23 +92,23 @@
             <button id="decryptBtn" class="primary-btn full">DECRYPT TRANSMISSION <span>↗</span></button>
             <div id="decodeError" class="error-message" role="alert"></div>
           </div>
-          <div class="decoder-output"><div class="output-head"><span>DECRYPTED OUTPUT</span><span class="output-dot"></span></div><div id="decodedText" class="decoded-text">AWAITING INPUT<span class="cursor">_</span></div><button id="copyDecoded" class="ghost-btn" disabled>▣ COPY MESSAGE</button><div class="output-note">The decoded message is your access phrase for the next protocol.</div></div>
+          <div class="decoder-output"><div class="output-head"><span>DECRYPTED OUTPUT</span><span class="output-dot"></span></div><div id="decodedText" class="decoded-text">AWAITING INPUT<span class="cursor">_</span></div><button id="copyDecoded" class="ghost-btn" disabled>▣ MESSAGE SEALED</button><div class="output-note">TRANSMISSION VERIFIED // CONTENT SEALED UNTIL FRAGMENT RECOVERY.</div></div>
         </div>
       </article>
 
       <article id="stage3" class="stage-panel">
-        <div class="stage-heading"><div><p class="overline">PROTOCOL 03 / IMAGE RECOVERY</p><h3>FRAGMENT <em>RECOVERY</em></h3></div><span class="stage-number">03—04</span></div>
-        <p class="stage-intro">The transmission contained a damaged visual record. Reassemble the six interlocking fragments. Drag each piece into the matching silhouette.</p>
-        <div class="puzzle-topline"><span>RECOVERED IMAGE // 6 FRAGMENTS</span><span id="puzzleStatus">0 / 6 PLACED</span></div>
+        <div class="stage-heading"><div><p class="overline">PROTOCOL 03 / TEXT RECOVERY</p><h3>MESSAGE <em>RECOVERY</em></h3></div><span class="stage-number">03—04</span></div>
+        <p class="stage-intro">The decrypted transmission has been split into six interlocking text fragments. Reassemble the letters to recover the message.</p>
+        <div class="puzzle-topline"><span>DECRYPTED TEXT // 6 FRAGMENTS</span><span id="puzzleStatus">0 / 6 PLACED</span></div>
         <div class="puzzle-layout">
-          <div class="puzzle-board-area"><div id="puzzleBoard" class="puzzle-board"></div><div class="puzzle-help">DRAG THE FRAGMENTS INTO THEIR MATCHING POSITIONS</div></div>
-          <div class="piece-tray"><div class="tray-head">FRAGMENT TRAY <span>01—06</span></div><div id="pieceTray" class="piece-tray-inner"></div><div class="puzzle-tip">TIP: Look for the image details that continue across neighbouring pieces.</div><button id="shufflePuzzle" class="ghost-btn">↻ SHUFFLE FRAGMENTS</button></div>
+          <div class="puzzle-board-area"><div id="puzzleBoard" class="puzzle-board"></div><div class="puzzle-help">DRAG THE LETTER FRAGMENTS INTO THE CORRECT ORDER</div></div>
+          <div class="piece-tray"><div class="tray-head">FRAGMENT TRAY <span>01—06</span></div><div id="pieceTray" class="piece-tray-inner"></div><div class="puzzle-tip">TIP: Each fragment contains part of the decrypted transmission.</div><button id="shufflePuzzle" class="ghost-btn">↻ SHUFFLE FRAGMENTS</button></div>
         </div>
       </article>
 
       <article id="stage4" class="stage-panel">
         <div class="stage-heading"><div><p class="overline">PROTOCOL 04 / AUTHENTICATION</p><h3>FINAL <em>EXTRACTION</em></h3></div><span class="stage-number">04—04</span></div>
-        <div class="final-card"><div class="final-lock">◈</div><p class="overline">ALL PREVIOUS PROTOCOLS COMPLETED</p><h3>THE LAST <em>GATE.</em></h3><p class="stage-intro">Enter the authorization code recovered from the image fragments to complete the operation.</p><label for="finalInput">AUTHORIZATION CODE</label><input id="finalInput" type="text" autocomplete="off" placeholder="ENTER RECOVERED CODE"><button id="verifyBtn" class="primary-btn full">VERIFY ACCESS <span>↗</span></button><div id="finalFeedback" class="final-feedback"></div></div>
+        <div class="final-card"><div class="final-lock">◈</div><p class="overline">ALL PREVIOUS PROTOCOLS COMPLETED</p><h3>THE LAST <em>GATE.</em></h3><p class="stage-intro">Enter the decrypted phrase reconstructed from the six fragments to complete the operation.</p><label for="finalInput">RECOVERED MESSAGE</label><input id="finalInput" type="text" autocomplete="off" placeholder="ENTER RECOVERED MESSAGE"><button id="verifyBtn" class="primary-btn full">VERIFY ACCESS <span>↗</span></button><div id="finalFeedback" class="final-feedback"></div></div>
       </article>
       <div class="mission-footer"><span>DE-CIPHER SYSTEMS © 2026</span><span>CONNECTION ENCRYPTED <i class="live-dot"></i></span></div>
     </section>
