@@ -98,17 +98,17 @@
 
       <article id="stage3" class="stage-panel">
         <div class="stage-heading"><div><p class="overline">PROTOCOL 03 / TEXT RECOVERY</p><h3>MESSAGE <em>RECOVERY</em></h3></div><span class="stage-number">03—04</span></div>
-        <p class="stage-intro">The decrypted transmission has been split into six interlocking text fragments. Reassemble the letters to recover the message.</p>
-        <div class="puzzle-topline"><span>DECRYPTED TEXT // 6 FRAGMENTS</span><span id="puzzleStatus">0 / 6 PLACED</span></div>
+        <p class="stage-intro">The decrypted transmission has been split into six rectangular text fragments. Drag each fragment into its correct position to reconstruct the message.</p>
+        <div class="puzzle-topline"><span>MESSAGE FRAGMENTS // 6 PIECES</span><span id="puzzleStatus">0 / 6 PLACED</span></div>
         <div class="puzzle-layout">
-          <div class="puzzle-board-area"><div id="puzzleBoard" class="puzzle-board"></div><div class="puzzle-help">DRAG THE LETTER FRAGMENTS INTO THE CORRECT ORDER</div></div>
-          <div class="piece-tray"><div class="tray-head">FRAGMENT TRAY <span>01—06</span></div><div id="pieceTray" class="piece-tray-inner"></div><div class="puzzle-tip">TIP: Each fragment contains part of the decrypted transmission.</div><button id="shufflePuzzle" class="ghost-btn">↻ SHUFFLE FRAGMENTS</button></div>
+          <div class="puzzle-board-area"><div id="puzzleBoard" class="puzzle-board"></div><div class="puzzle-help">DRAG EACH RECTANGULAR FRAGMENT INTO ITS MATCHING SLOT</div></div>
+          <div class="piece-tray"><div class="tray-head">SCRAMBLED FRAGMENTS <span>01—06</span></div><div id="pieceTray" class="piece-tray-inner"></div><div class="puzzle-tip">The complete message remains hidden until every fragment is correctly placed.</div><button id="shufflePuzzle" class="ghost-btn">↻ SHUFFLE FRAGMENTS</button></div>
         </div>
       </article>
 
       <article id="stage4" class="stage-panel">
         <div class="stage-heading"><div><p class="overline">PROTOCOL 04 / AUTHENTICATION</p><h3>FINAL <em>EXTRACTION</em></h3></div><span class="stage-number">04—04</span></div>
-        <div class="final-card"><div class="final-lock">◈</div><p class="overline">ALL PREVIOUS PROTOCOLS COMPLETED</p><h3>THE LAST <em>GATE.</em></h3><p class="stage-intro">Enter the decrypted phrase reconstructed from the six fragments to complete the operation.</p><label for="finalInput">RECOVERED MESSAGE</label><input id="finalInput" type="text" autocomplete="off" placeholder="ENTER RECOVERED MESSAGE"><button id="verifyBtn" class="primary-btn full">VERIFY ACCESS <span>↗</span></button><div id="finalFeedback" class="final-feedback"></div></div>
+        <div class="final-card"><div class="final-lock">◈</div><p class="overline">ALL PREVIOUS PROTOCOLS COMPLETED</p><h3>EXTRACTION <em>COMPLETE.</em></h3><p class="stage-intro">The recovered message has been authenticated. All security protocols have been cleared.</p><div class="final-access-state"><span class="final-access-dot"></span><strong>ACCESS GRANTED</strong><small>DE-CIPHER OPERATION SUCCESSFUL // CONNECTION SECURED</small></div><div id="finalFeedback" class="final-feedback good">✓ MISSION COMPLETED</div></div>
       </article>
       <div class="mission-footer"><span>DE-CIPHER SYSTEMS © 2026</span><span>CONNECTION ENCRYPTED <i class="live-dot"></i></span></div>
     </section>
