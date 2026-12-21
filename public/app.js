@@ -37,14 +37,13 @@
   function toast(msg) { const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
 
   // Stage 01: Lester-inspired VLSI Circuit Breaker.
-  // A signal moves continuously through a generated circuit maze. The player steers it;
-  // touching a wall resets the current board. Three boards must be cleared.
+  // The signal moves ONLY one cell per player input. There is no autoplay or movement timer.
+  // Touching a wall resets the current board. Three boards must be cleared.
   const mazeSizes = [7, 8, 9];
   let mazeLevel = 0, maze = null, signal = null, signalDirection = null;
-  let signalTimer = null, hackClock = null, hackStarted = false;
+  let hackClock = null, hackStarted = false;
   let hackSeconds = 60, hackMoves = 0, mazeFailed = false;
-  const STEP_MS = 260;
-  function stopHackTimers() { clearInterval(signalTimer); clearInterval(hackClock); signalTimer = null; hackClock = null; }
+  function stopHackTimers() { clearInterval(hackClock); hackClock = null; }
   function makeMaze(size) {
     const h = size * 2 + 1, w = size * 2 + 1;
     const grid = Array.from({length:h}, () => Array(w).fill(0));
@@ -83,8 +82,8 @@
     stopHackTimers(); mazeLevel = level; mazeFailed = false; hackStarted = false; signalDirection = null;
     if (newMaze || !maze) maze = makeMaze(mazeSizes[level]);
     signal = {x:maze.start.x, y:maze.start.y, visited:new Set([`${maze.start.x},${maze.start.y}`])};
-    hackStarted = true; signalDirection = 'right';
-    renderCircuit(); startHackClock(); signalTimer = setInterval(moveSignal, STEP_MS);
+    hackStarted = true; signalDirection = null;
+    renderCircuit(); startHackClock();
   }
   function failMaze(reason) {
     stopHackTimers(); mazeFailed = true; hackStarted = false; renderCircuit();
@@ -99,27 +98,27 @@
     }, 1000);
   }
   function steerSignal(dir) {
-    if (currentStage!==1 || mazeFailed || !signal) return;
-    if (!hackStarted) return;
-    // Reversing directly into the cell just traversed is not allowed.
-    const opposite = {up:'down',down:'up',left:'right',right:'left'};
-    if (signalDirection && opposite[signalDirection]===dir) return;
-    signalDirection = dir;
+    if (currentStage!==1 || mazeFailed || !signal || !hackStarted) return;
+    // One key/button press = exactly one grid step. No automatic movement.
+    moveSignal(dir);
   }
-  function moveSignal() {
-    if (!hackStarted || mazeFailed || !signalDirection) return;
-    const delta = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[signalDirection];
+  function moveSignal(dir) {
+    if (!hackStarted || mazeFailed || !signal) return;
+    const delta = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
+    if (!delta) return;
     const nx = signal.x+delta[0], ny = signal.y+delta[1];
     if (ny<0 || nx<0 || ny>=maze.rows || nx>=maze.cols || !maze.grid[ny][nx]) {
       failMaze('SIGNAL HIT THE CIRCUIT // BOARD RESET REQUIRED'); return;
     }
+    signalDirection=dir;
     signal.x=nx; signal.y=ny; signal.visited.add(`${nx},${ny}`); hackMoves++;
     if (nx===maze.exit.x && ny===maze.exit.y) {
-      stopHackTimers(); hackStarted=false;
+      hackStarted=false;
       if (mazeLevel < 2) {
         toast(`BOARD ${mazeLevel+1} CLEARED // NEXT CIRCUIT LOADING`);
         setTimeout(() => { if(currentStage===1){ loadMaze(mazeLevel+1); } }, 750);
       } else {
+        stopHackTimers();
         success('All three circuit boards bypassed. Decryption terminal unlocked.',2);
       }
       return;
