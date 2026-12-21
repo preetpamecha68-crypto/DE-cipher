@@ -60,7 +60,7 @@
 
       <article id="stage1" class="stage-panel active">
         <div class="stage-heading"><div><p class="overline">PROTOCOL 01 / NAVIGATION</p><h3>ENTRY <em>PROTOCOL</em></h3></div><span class="stage-number">01—04</span></div>
-        <p class="stage-intro">A live signal is moving through a circuit. Steer it through three increasingly difficult circuit boards. If it touches a wall, restart the current board.</p>
+        <div class="hazard-instruction"><strong>IMPORTANT — READ BEFORE STARTING</strong><span>Touching any wall or blocked cell will immediately reset the entire board. One mistake means starting this circuit again.</span></div><p class="stage-intro">Guide the signal from IN to OUT using the arrow keys or on-screen controls. This is one single circuit board. The signal moves only when you press a direction.</p>
         <div class="game-layout">
           <div class="path-board-wrap">
             <div class="board-label"><span>VLSI CIRCUIT BREAKER // LIVE SIGNAL</span><span id="pathStatus">SIGNAL STANDBY</span></div>
@@ -73,7 +73,7 @@
               </div>
             </div>
           </div>
-          <aside class="game-aside"><div class="aside-label">OBJECTIVE</div><div class="objective-icon">⌁</div><h4>VLSI CIRCUIT BREAKER</h4><p>Guide the continuously moving signal through the circuit. Turn before it hits a wall. Clear all three boards to breach the system.</p><div class="stat-row"><span>BOARD</span><b id="levelCount">01 / 03</b></div><div class="stat-row"><span>TIME LEFT</span><b id="timeCount">60 SEC</b></div><div class="stat-row"><span>STEPS</span><b id="moveCount">00</b></div><button id="resetPath" class="ghost-btn">↻ RESTART BOARD</button></aside>
+          <aside class="game-aside"><div class="aside-label">OBJECTIVE</div><div class="objective-icon">⌁</div><h4>VLSI CIRCUIT BREAKER</h4><p>Guide the signal from IN to OUT. It moves one cell per key press. Touching any wall resets this single board.</p><div class="stat-row"><span>ROUND</span><b id="levelCount">01 / 01</b></div><div class="stat-row"><span>TIME LEFT</span><b id="timeCount">60 SEC</b></div><div class="stat-row"><span>STEPS</span><b id="moveCount">00</b></div><button id="resetPath" class="ghost-btn">↻ RESTART BOARD</button></aside>
         </div>
       </article>
 
