@@ -101,11 +101,9 @@
     );
 
     const visited = new Set();
-
     const stack = [[0, 0]];
 
     visited.add("0,0");
-
     grid[1][1] = 1;
 
     while (stack.length) {
@@ -338,8 +336,6 @@
 
     loadMaze();
 
-    // Player must explicitly start the hack.
-    // No automatic movement or countdown before the first input.
     hackStarted = false;
 
     $("#pathStatus").textContent =
@@ -395,37 +391,82 @@
 
   function decodeMorse(input) {
     const morseMap = {
-      ".-": "A", "-...": "B", "-.-.": "C",
-      "-..": "D", ".": "E", "..-.": "F",
-      "--.": "G", "....": "H", "..": "I",
-      ".---": "J", "-.-": "K", ".-..": "L",
-      "--": "M", "-.": "N", "---": "O",
-      ".--.": "P", "--.-": "Q", ".-.": "R",
-      "...": "S", "-": "T", "..-": "U",
-      "...-": "V", ".--": "W", "-..-": "X",
-      "-.--": "Y", "--..": "Z",
-      "-----": "0", ".----": "1",
-      "..---": "2", "...--": "3",
-      "....-": "4", ".....": "5",
-      "-....": "6", "--...": "7",
-      "---..": "8", "----.": "9"
+      ".-": "A",
+      "-...": "B",
+      "-.-.": "C",
+      "-..": "D",
+      ".": "E",
+      "..-.": "F",
+      "--.": "G",
+      "....": "H",
+      "..": "I",
+      ".---": "J",
+      "-.-": "K",
+      ".-..": "L",
+      "--": "M",
+      "-.": "N",
+      "---": "O",
+      ".--.": "P",
+      "--.-": "Q",
+      ".-.": "R",
+      "...": "S",
+      "-": "T",
+      "..-": "U",
+      "...-": "V",
+      ".--": "W",
+      "-..-": "X",
+      "-.--": "Y",
+      "--..": "Z",
+
+      "-----": "0",
+      ".----": "1",
+      "..---": "2",
+      "...--": "3",
+      "....-": "4",
+      ".....": "5",
+      "-....": "6",
+      "--...": "7",
+      "---..": "8",
+      "----.": "9",
+
+      ".-.-.-": ".",
+      "--..--": ",",
+      "..--..": "?",
+      ".----.": "'",
+      "-.-.--": "!",
+      "-..-.": "/",
+      "-.--.": "(",
+      "-.--.-": ")",
+      ".-...": "&",
+      "---...": ":",
+      "-.-.-.": ";",
+      "-...-": "=",
+      ".-.-.": "+",
+      "-....-": "-",
+      "..--.-": "_",
+      ".-..-.": "\"",
+      "...-..-": "$",
+      ".--.-.": "@"
     };
 
-    return input.trim()
-      .split(/\s*\/\s*/)
-      .map(word =>
-        word.trim()
-          .split(/\s+/)
-          .map(symbol => {
-            if (!morseMap[symbol]) {
-              throw Error("Unknown Morse symbol: " + symbol);
-            }
+    const cleanInput = input.trim();
 
-            return morseMap[symbol];
-          })
-          .join("")
-      )
-      .join(" ");
+    if (!cleanInput) {
+      throw Error("Enter some Morse code first.");
+    }
+
+    // A slash or two or more spaces separates words.
+    const words = cleanInput.split(/\s*\/\s*|\s{2,}/);
+
+    return words.map(word => {
+      return word.trim().split(/\s+/).map(symbol => {
+        if (!morseMap[symbol]) {
+          throw Error("Invalid Morse symbol: " + symbol);
+        }
+
+        return morseMap[symbol];
+      }).join("");
+    }).join(" ");
   }
 
   function decodeA1(input) {
@@ -512,7 +553,7 @@
   }
 
   function decodeHex(input) {
-    const clean = input.replace(/\s+/g, "");
+    const clean = input.replace(/\s+/g, "").replace(/0x/gi, "");
 
     if (
       clean.length % 2 !== 0 ||
@@ -546,30 +587,40 @@
   }
 
   function decode(type, input) {
+    const text = input.trim();
+
     switch (type) {
       case "morse":
-        return decodeMorse(input);
+        return decodeMorse(text);
 
       case "a1z26":
-        return decodeA1(input);
+        return decodeA1(
+          text.replace(/[;,]+/g, " ")
+        );
 
       case "binary":
-        return decodeBinary(input);
+        return decodeBinary(
+          text.replace(/[\r\n,]+/g, " ").replace(/\s+/g, " ")
+        );
 
       case "caesar":
-        return shiftText(input, -3);
+        return shiftText(text, -3);
 
       case "atbash":
-        return decodeAtbash(input);
+        return decodeAtbash(text);
 
       case "ascii":
-        return decodeAscii(input);
+        return decodeAscii(
+          text.replace(/[,;\r\n]+/g, " ").replace(/\s+/g, " ")
+        );
 
       case "hex":
-        return decodeHex(input);
+        return decodeHex(
+          text.replace(/[,;\r\n]+/g, " ")
+        );
 
       case "vigenere":
-        return decodeVigenere(input);
+        return decodeVigenere(text);
 
       default:
         throw Error("Choose a cipher.");
@@ -580,7 +631,6 @@
     const type = $("#cipherType").value;
 
     $("#cipherInput").value = EXAMPLES[type] || "";
-
     $("#decodeError").textContent = "";
   });
 
@@ -601,29 +651,27 @@
     $("#decodeError").textContent = "";
 
     try {
-      decoded = decode(
-        $("#cipherType").value,
-        $("#cipherInput").value
-      ).trim();
+      const type = $("#cipherType").value;
 
-      $("#copyDecoded").disabled = true;
+      decoded = decode(type, $("#cipherInput").value).trim();
 
-      // Never display the actual decrypted message here.
-      $("#decodedText").textContent =
-        "CONTENT SEALED // FRAGMENT RECOVERY REQUIRED";
+      $("#copyDecoded").disabled = false;
 
+      // Display all decoded messages, including arbitrary Morse messages.
+      $("#decodedText").textContent = decoded;
+
+      // Only the required mission phrase unlocks Stage 03.
       if (decoded.toUpperCase() === SECRET_PHRASE) {
         toast("TRANSMISSION VERIFIED");
 
         updateProgress(3);
 
         initPuzzle();
-      } else {
-        $("#decodeError").textContent =
-          "MESSAGE DOES NOT MATCH THE REQUIRED TRANSMISSION. CHECK THE CIPHER AND INPUT.";
       }
+
     } catch (error) {
       $("#decodeError").textContent = error.message;
+      $("#copyDecoded").disabled = true;
     }
   });
 
@@ -673,7 +721,6 @@
     board.style.gridTemplateRows =
       "repeat(2, minmax(0, 1fr))";
 
-    // Create the six empty text-fragment slots.
     fragments.forEach((fragment, index) => {
       const slot = document.createElement("div");
 
@@ -692,7 +739,6 @@
       board.appendChild(slot);
     });
 
-    // Shuffle fragments without revealing their correct order.
     const shuffled = fragments
       .map((text, index) => ({
         text,
@@ -907,7 +953,7 @@
   }
 
   // --------------------------------------------------
-  // RECOVERY MODAL
+  // RECOVERY MODAL AND FINAL EXTRACTION
   // --------------------------------------------------
 
   function completeRecovery() {
@@ -925,7 +971,6 @@
     $("#recoveryContinue").onclick = () => {
       $("#recoveryModal").classList.remove("show");
 
-      // Stage 04 is automatically unlocked.
       updateProgress(4);
 
       $("#finalFeedback").textContent =
