@@ -38,8 +38,8 @@
 
   // Stage 01: Lester-inspired VLSI Circuit Breaker.
   // The signal moves ONLY one cell per player input. There is no autoplay or movement timer.
-  // Touching a wall resets the current board. Three boards must be cleared.
-  const mazeSizes = [7, 8, 9];
+  // Touching any wall resets the single board. Clear this one board to proceed.
+  const mazeSizes = [9];
   let mazeLevel = 0, maze = null, signal = null, signalDirection = null;
   let hackClock = null, hackStarted = false;
   let hackSeconds = 60, hackMoves = 0, mazeFailed = false;
@@ -73,9 +73,9 @@
       if (signal && signal.visited.has(`${x},${y}`) && !(signal.x===x&&signal.y===y)) cell.classList.add('signal-trail');
       board.appendChild(cell);
     }
-    $('#pathStatus').textContent = mazeFailed ? 'CIRCUIT BREACH // RESTART' : (hackStarted ? `BOARD ${mazeLevel+1}/3 // SIGNAL ACTIVE` : `BOARD ${mazeLevel+1}/3 // AWAITING INPUT`);
+    $('#pathStatus').textContent = mazeFailed ? 'CIRCUIT BREACH // RESTART' : (hackStarted ? 'SINGLE BOARD // SIGNAL ACTIVE' : 'SINGLE BOARD // AWAITING INPUT');
     $('#moveCount').textContent = String(hackMoves).padStart(2,'0');
-    $('#levelCount').textContent = `${String(mazeLevel+1).padStart(2,'0')} / 03`;
+    $('#levelCount').textContent = '01 / 01';
     $('#timeCount').textContent = `${String(hackSeconds).padStart(2,'0')} SEC`;
   }
   function loadMaze(level, newMaze=true) {
@@ -114,13 +114,8 @@
     signal.x=nx; signal.y=ny; signal.visited.add(`${nx},${ny}`); hackMoves++;
     if (nx===maze.exit.x && ny===maze.exit.y) {
       hackStarted=false;
-      if (mazeLevel < 2) {
-        toast(`BOARD ${mazeLevel+1} CLEARED // NEXT CIRCUIT LOADING`);
-        setTimeout(() => { if(currentStage===1){ loadMaze(mazeLevel+1); } }, 750);
-      } else {
-        stopHackTimers();
-        success('All three circuit boards bypassed. Decryption terminal unlocked.',2);
-      }
+      stopHackTimers();
+      success('Circuit bypassed. Decryption terminal unlocked.',2);
       return;
     }
     renderCircuit();
@@ -133,7 +128,7 @@
     const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
     if(map[e.key] && currentStage===1){e.preventDefault();steerSignal(map[e.key]);}
   });
-  $('#resetPath').addEventListener('click',()=>{if(hackSeconds<=0){hackSeconds=60;hackMoves=0;mazeLevel=0;}loadMaze(mazeLevel);});
+  $('#resetPath').addEventListener('click',()=>{hackSeconds=60;hackMoves=0;mazeLevel=0;loadMaze(0);});
 
   // Stage 02: decoder implementations.
   function decodeMorse(s) {
