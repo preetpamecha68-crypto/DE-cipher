@@ -36,32 +36,38 @@
   }
   function toast(msg) { const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
 
-  // Stage 01: a short, fixed route. Arrow keys move one connected node at a time.
-  const route = [[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2],[5,2],[6,2],[6,3],[6,4]];
-  let pathIndex=0, moves=0, pathTimer=null, pathStarted=false;
+  // Stage 01: blind navigation. The route is deliberately hidden from the player.
+  const route = [[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,1],[5,1],[6,1],[6,2],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4]];
+  let pathIndex=0, moves=0, pathTimer=null, pathClock=null, pathStarted=false, pathTime=60, nextMoveAt=0;
   function renderPath() {
     const board=$("#pathBoard"); board.innerHTML="";
     for(let y=0;y<5;y++) for(let x=0;x<7;x++) {
       const cell=document.createElement("div"); cell.className="path-cell";
       const idx=route.findIndex(p=>p[0]===x&&p[1]===y);
-      if(idx>=0) cell.classList.add("route");
-      if(idx>=0&&idx<=pathIndex) cell.classList.add("visited");
+      // Never reveal the route: only the entry, exit, current signal and visited cells are visible.
+      if(idx>=0&&idx<pathIndex) cell.classList.add("visited");
       if(x===0&&y===0){cell.classList.add("start");cell.textContent="IN";}
       if(x===6&&y===4){cell.classList.add("end");cell.textContent="OUT";}
       if(idx===pathIndex) cell.classList.add("current");
       board.appendChild(cell);
     }
     $("#moveCount").textContent=String(moves).padStart(2,"0");
-    $("#pathStatus").textContent=pathStarted?"SIGNAL CONNECTED":"SIGNAL STANDBY";
+    $("#pathStatus").textContent=pathStarted?`SIGNAL ACTIVE // ${String(pathTime).padStart(2,"0")}s`:"SIGNAL STANDBY";
   }
-  function initPath(){pathIndex=0;moves=0;pathStarted=true;renderPath();clearTimeout(pathTimer);pathTimer=setTimeout(()=>{if(currentStage===1&&pathIndex<route.length-1){toast("ROUTE RESET // TRY AGAIN");pathIndex=0;moves=0;renderPath();}},60000);}
+  function stopPathClocks(){clearTimeout(pathTimer);clearInterval(pathClock);pathTimer=null;pathClock=null;}
+  function initPath(){
+    stopPathClocks();pathIndex=0;moves=0;pathStarted=true;pathTime=60;nextMoveAt=0;renderPath();
+    pathClock=setInterval(()=>{if(currentStage!==1)return;pathTime=Math.max(0,pathTime-1);renderPath();if(pathTime<=0){stopPathClocks();pathStarted=false;toast("SIGNAL LOST // RESTART THE ENTRY PROTOCOL");}},1000);
+  }
   function movePath(dir) {
     if(currentStage!==1||!pathStarted||pathIndex>=route.length-1)return;
+    const now=Date.now();
+    if(now<nextMoveAt)return;
     const a=route[pathIndex],b=route[pathIndex+1],dx=b[0]-a[0],dy=b[1]-a[1];
     const expected=dx===1?"right":dx===-1?"left":dy===1?"down":"up";
-    if(dir!==expected){toast("WRONG DIRECTION // FOLLOW THE ROUTE");return;}
-    pathIndex++;moves++;renderPath();
-    if(pathIndex===route.length-1){clearTimeout(pathTimer);success("Entry route established. Decryption terminal unlocked.",2);}
+    if(dir!==expected){toast("SIGNAL ERROR // INPUT REJECTED");return;}
+    pathIndex++;moves++;nextMoveAt=now+1600;renderPath();
+    if(pathIndex===route.length-1){stopPathClocks();pathStarted=false;success("Entry route established. Decryption terminal unlocked.",2);}
   }
   document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>movePath(b.dataset.dir)));
   document.addEventListener("keydown",e=>{const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};if(map[e.key]&&currentStage===1){e.preventDefault();movePath(map[e.key]);}});
@@ -97,7 +103,7 @@
 
   // Stage 03: six true interlocking SVG jigsaw pieces with draggable snapping.
   const COLS=3,ROWS=2, W=300,H=200,CW=100,CH=100;
-  const puzzleSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#173d27"/><stop offset="1" stop-color="#07120b"/></linearGradient></defs><rect width="300" height="200" fill="url(#bg)"/><path d="M0 150 L72 70 119 116 164 38 224 98 300 15 V200 H0Z" fill="#2f9c59" opacity=".72"/><path d="M0 165 L85 105 130 140 188 83 242 130 300 82" fill="none" stroke="#a4ffc0" stroke-width="3" opacity=".8"/><circle cx="224" cy="55" r="24" fill="#c2ffd0" opacity=".8"/><circle cx="224" cy="55" r="14" fill="#173b24"/><text x="18" y="36" fill="#e4ffe9" font-family="monospace" font-size="17" letter-spacing="3">NOVA</text><text x="18" y="188" fill="#b7f9c8" font-family="monospace" font-size="9" letter-spacing="2">SIGNAL // 28</text><path d="M270 160h14m-7-7v14" stroke="#d6ffe0" stroke-width="2"/></svg>`;
+  const puzzleSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#173d27"/><stop offset="1" stop-color="#07120b"/></linearGradient></defs><rect width="300" height="200" fill="url(#bg)"/><path d="M0 150 L72 70 119 116 164 38 224 98 300 15 V200 H0Z" fill="#2f9c59" opacity=".72"/><path d="M0 165 L85 105 130 140 188 83 242 130 300 82" fill="none" stroke="#a4ffc0" stroke-width="3" opacity=".8"/><circle cx="224" cy="55" r="24" fill="#c2ffd0" opacity=".8"/><circle cx="224" cy="55" r="14" fill="#173b24"/><path d="M22 34h70l18 18H22z" fill="#b7f9c8" opacity=".9"/><path d="M22 62h112M22 72h78M22 82h94" stroke="#a4ffc0" stroke-width="3" opacity=".65"/><g fill="none" stroke="#d6ffe0" stroke-width="2" opacity=".9"><rect x="24" y="112" width="44" height="34"/><path d="M32 137l10-12 8 7 9-13"/><circle cx="82" cy="129" r="17"/><path d="M82 119v20m-10-10h20"/></g><path d="M270 160h14m-7-7v14" stroke="#d6ffe0" stroke-width="2"/></svg>`;
   const imgUrl="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(puzzleSvg);
   let pieces=[];
   function edgePath(startX,startY,endX,endY,bulge,orientation){
