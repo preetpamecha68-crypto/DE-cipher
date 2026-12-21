@@ -158,75 +158,140 @@
   };
   $("#copyDecoded").onclick=()=>{if(decoded)navigator.clipboard?.writeText(decoded).then(()=>toast("MESSAGE COPIED")).catch(()=>toast("COPY NOT AVAILABLE"));};
 
-  // Stage 03: the decrypted phrase itself is split across six interlocking pieces.
-  const COLS=3, ROWS=2, CW=100, CH=100;
-  const phraseFragments=['O','PEN','THE','VA','UL','T'];
-  let pieces=[];
-  function edgePath(sx,sy,ex,ey,bulge,orientation){
-    if(!bulge) return `L ${ex} ${ey} `;
-    if(orientation==='h') return `L ${sx+(ex-sx)*.34} ${sy} C ${sx+(ex-sx)*.40} ${sy} ${sx+(ex-sx)*.39} ${sy-bulge*22} ${sx+(ex-sx)*.5} ${sy-bulge*22} C ${sx+(ex-sx)*.61} ${sy-bulge*22} ${sx+(ex-sx)*.60} ${sy} ${sx+(ex-sx)*.66} ${sy} L ${ex} ${ey} `;
-    return `L ${sx} ${sy+(ey-sy)*.34} C ${sx} ${sy+(ey-sy)*.40} ${sx+bulge*22} ${sy+(ey-sy)*.39} ${sx+bulge*22} ${sy+(ey-sy)*.5} C ${sx+bulge*22} ${sy+(ey-sy)*.61} ${sx} ${sy+(ey-sy)*.60} ${sx} ${sy+(ey-sy)*.66} L ${ex} ${ey} `;
+  // Stage 03: rectangular text fragments. The decrypted message itself is the puzzle.
+  let pieces = [];
+  let recoveredMessage = "";
+  const fragmentCuts = [0, 2, 5, 7, 9, 11];
+  function splitRecoveredMessage(message) {
+    const cuts = [...fragmentCuts, message.length];
+    return fragmentCuts.map((start, i) => message.slice(start, cuts[i + 1]));
   }
-  function piecePath(c,r){
-    const sign=(a,b)=>((a+b)%2===0?1:-1);
-    const top=r===0?0:-sign(c,r-1), right=c===COLS-1?0:sign(c,r);
-    const bottom=r===ROWS-1?0:-sign(c,r), left=c===0?0:-sign(c-1,r);
-    let d='M 0 0 '; d+=edgePath(0,0,CW,0,top,'h'); d+=edgePath(CW,0,CW,CH,right,'v');
-    d+=edgePath(CW,CH,0,CH,bottom,'h'); d+=edgePath(0,CH,0,0,left,'v'); return d+'Z';
-  }
-  function makePiece(i){
-    const c=i%COLS,r=Math.floor(i/COLS), ns='http://www.w3.org/2000/svg';
-    const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 100 100'); svg.setAttribute('preserveAspectRatio','xMidYMid meet'); svg.style.overflow='visible';
-    const shape=document.createElementNS(ns,'path'); shape.setAttribute('d',piecePath(c,r)); shape.setAttribute('fill','#173b25'); shape.setAttribute('stroke','#9af8b2'); shape.setAttribute('stroke-width','2');
-    const text=document.createElementNS(ns,'text'); text.setAttribute('x','50'); text.setAttribute('y','57'); text.setAttribute('text-anchor','middle'); text.setAttribute('dominant-baseline','middle'); text.setAttribute('fill','#caffd5'); text.setAttribute('font-family','monospace'); text.setAttribute('font-size',phraseFragments[i].length>2?'17':'27'); text.setAttribute('font-weight','700'); text.textContent=phraseFragments[i];
-    svg.append(shape,text);
-    const el=document.createElement('div'); el.className='puzzle-piece'; el.dataset.index=i; el.appendChild(svg); return el;
-  }
-  function initPuzzle(){
-    const board=$('#puzzleBoard'), tray=$('#pieceTray'); board.innerHTML=''; tray.innerHTML=''; pieces=[];
-    for(let i=0;i<6;i++){const slot=document.createElement('div');slot.className='puzzle-slot';slot.dataset.num=String(i+1).padStart(2,'0');board.appendChild(slot);}
-    const order=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
-    order.forEach(i=>{
-      const holder=document.createElement('div');holder.className='tray-piece';const piece=makePiece(i);holder.appendChild(piece);tray.appendChild(holder);
-      const record={i,el:piece,home:holder,placed:false};pieces.push(record);enableDrag(record);
+  function initPuzzle() {
+    const board = $("#puzzleBoard"), tray = $("#pieceTray");
+    board.innerHTML = "";
+    tray.innerHTML = "";
+    pieces = [];
+    recoveredMessage = decoded.trim();
+    const fragments = splitRecoveredMessage(recoveredMessage);
+    board.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+    board.style.gridTemplateRows = "repeat(2, minmax(0, 1fr))";
+
+    for (let i = 0; i < fragments.length; i++) {
+      const slot = document.createElement("div");
+      slot.className = "text-puzzle-slot";
+      slot.dataset.index = String(i);
+      slot.innerHTML = `<span class="slot-number">${String(i + 1).padStart(2, "0")}</span><span class="slot-placeholder">DROP FRAGMENT</span>`;
+      board.appendChild(slot);
+    }
+
+    const shuffled = fragments.map((text, index) => ({ text, index }))
+      .sort(() => Math.random() - 0.5);
+    shuffled.forEach(({ text, index }) => {
+      const holder = document.createElement("div");
+      holder.className = "text-fragment-holder";
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "text-fragment";
+      tile.textContent = text.trim();
+      tile.dataset.index = String(index);
+      tile.setAttribute("aria-label", `Message fragment ${index + 1}: ${text.trim()}`);
+      holder.appendChild(tile);
+      tray.appendChild(holder);
+      const record = { index, text, el: tile, home: holder, placed: false };
+      pieces.push(record);
+      enableTextFragmentDrag(record);
     });
     updatePuzzleStatus();
   }
-  function enableDrag(record){
-    const el=record.el,index=record.i; let startX=0,startY=0,originX=0,originY=0,rect=null,dragging=false;
-    el.addEventListener('pointerdown',e=>{
-      if(record.placed)return; e.preventDefault(); rect=el.getBoundingClientRect(); startX=e.clientX;startY=e.clientY;originX=rect.left;originY=rect.top;dragging=true;
-      el.classList.add('dragging');el.style.position='fixed';el.style.left=originX+'px';el.style.top=originY+'px';el.style.width=rect.width+'px';el.style.height=rect.height+'px';el.style.margin='0';
-      el.setPointerCapture(e.pointerId);
+
+  function enableTextFragmentDrag(record) {
+    const tile = record.el;
+    let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
+    tile.addEventListener("pointerdown", e => {
+      if (record.placed) return;
+      e.preventDefault();
+      const rect = tile.getBoundingClientRect();
+      startX = e.clientX; startY = e.clientY;
+      originX = rect.left; originY = rect.top;
+      dragging = true;
+      tile.classList.add("dragging");
+      tile.style.position = "fixed";
+      tile.style.left = `${rect.left}px`;
+      tile.style.top = `${rect.top}px`;
+      tile.style.width = `${rect.width}px`;
+      tile.style.height = `${rect.height}px`;
+      tile.style.margin = "0";
+      tile.style.zIndex = "100";
+      document.body.appendChild(tile);
+      tile.setPointerCapture(e.pointerId);
     });
-    el.addEventListener('pointermove',e=>{if(!dragging)return;el.style.left=(originX+e.clientX-startX)+'px';el.style.top=(originY+e.clientY-startY)+'px';});
-    el.addEventListener('pointerup',e=>{
-      if(!dragging)return;dragging=false;el.classList.remove('dragging');
-      const board=$('#puzzleBoard'),br=board.getBoundingClientRect();
-      const col=Math.floor((e.clientX-br.left)/(br.width/COLS)),row=Math.floor((e.clientY-br.top)/(br.height/ROWS));
-      const target=row*COLS+col;
-      if(target===index&&col>=0&&col<COLS&&row>=0&&row<ROWS&&!record.placed){
-        el.style.position='absolute';el.style.left=(col*100/COLS)+'%';el.style.top=(row*100/ROWS)+'%';el.style.width=(100/COLS)+'%';el.style.height=(100/ROWS)+'%';el.style.margin='0';el.classList.add('placed');
-        board.appendChild(el);record.placed=true;board.children[index].classList.add('filled');updatePuzzleStatus();
-        if(pieces.every(p=>p.placed)){
-          $('#puzzleStatus').textContent='MESSAGE RECONSTRUCTED';
-          success('The decrypted message has been reconstructed: OPEN THE VAULT.',4);
+    tile.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      tile.style.left = `${originX + e.clientX - startX}px`;
+      tile.style.top = `${originY + e.clientY - startY}px`;
+    });
+    const returnHome = () => {
+      dragging = false;
+      tile.classList.remove("dragging");
+      tile.style.position = "";
+      tile.style.left = "";
+      tile.style.top = "";
+      tile.style.width = "";
+      tile.style.height = "";
+      tile.style.margin = "";
+      tile.style.zIndex = "";
+      record.home.appendChild(tile);
+    };
+    tile.addEventListener("pointerup", e => {
+      if (!dragging) return;
+      const board = $("#puzzleBoard");
+      const rect = board.getBoundingClientRect();
+      const x = e.clientX, y = e.clientY;
+      const col = Math.floor((x - rect.left) / (rect.width / 3));
+      const row = Math.floor((y - rect.top) / (rect.height / 2));
+      const target = row * 3 + col;
+      if (col >= 0 && col < 3 && row >= 0 && row < 2 &&
+          target === record.index && !record.placed) {
+        dragging = false;
+        tile.classList.remove("dragging");
+        const slot = board.querySelector(`.text-puzzle-slot[data-index="${record.index}"]`);
+        tile.style.position = "absolute";
+        tile.style.inset = "5px";
+        tile.style.width = "auto";
+        tile.style.height = "auto";
+        tile.style.margin = "0";
+        tile.style.zIndex = "2";
+        tile.classList.add("placed");
+        slot.classList.add("filled");
+        slot.querySelector(".slot-placeholder").remove();
+        slot.appendChild(tile);
+        record.placed = true;
+        updatePuzzleStatus();
+        if (pieces.every(p => p.placed)) {
+          $("#puzzleStatus").textContent = "MESSAGE RECONSTRUCTED";
+          success(`RECOVERED ACCESS CODE: ${recoveredMessage}`, 4);
         }
       } else {
-        el.style.position='relative';el.style.left='';el.style.top='';el.style.width='100%';el.style.height='100%';el.style.margin='';record.home.appendChild(el);
-        toast('FRAGMENT DOES NOT MATCH THAT POSITION');
+        returnHome();
+        toast("FRAGMENT DOES NOT MATCH THAT POSITION");
       }
     });
-    el.addEventListener('pointercancel',()=>{if(!dragging)return;dragging=false;el.classList.remove('dragging');el.style.position='relative';el.style.left='';el.style.top='';el.style.width='100%';el.style.height='100%';el.style.margin='';record.home.appendChild(el);});
+    tile.addEventListener("pointercancel", () => {
+      if (dragging) returnHome();
+    });
   }
-  function updatePuzzleStatus(){const count=pieces.filter(p=>p.placed).length;$('#puzzleStatus').textContent=count+' / 6 PLACED';}
-  $('#shufflePuzzle').onclick=()=>{if(pieces.some(p=>p.placed)){toast('RESTART THE STAGE TO SHUFFLE');return;}initPuzzle();toast('FRAGMENTS SHUFFLED');};
 
-  $("#verifyBtn").onclick=()=>{
-    const val=$("#finalInput").value.trim().toUpperCase();
-    const f=$("#finalFeedback");
-    if(val===FINAL_CODE){f.className="final-feedback good";f.textContent="✓ ACCESS GRANTED // OPERATION COMPLETE";$("#verifyBtn").disabled=true;$("#verifyBtn").textContent="MISSION COMPLETED";toast("AUTHORIZATION ACCEPTED");}
-    else{f.className="final-feedback bad";f.textContent="× ACCESS DENIED // INVALID AUTHORIZATION CODE";}
+  function updatePuzzleStatus() {
+    const count = pieces.filter(p => p.placed).length;
+    $("#puzzleStatus").textContent = `${count} / ${pieces.length} PLACED`;
+  }
+  $("#shufflePuzzle").onclick = () => {
+    if (pieces.some(p => p.placed)) {
+      toast("RESTART THE STAGE TO SHUFFLE");
+      return;
+    }
+    initPuzzle();
+    toast("FRAGMENTS SHUFFLED");
   };
-  $("#finalInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#verifyBtn").click();});
+
 })();
