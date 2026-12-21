@@ -5,8 +5,6 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => document.querySelectorAll(selector);
 
-  const SECRET_PHRASE = "OPEN THE VAULT";
-
   const EXAMPLES = {
     morse: "--- .--. . -. / - .... . / ...- .- ..- .-.. -",
     a1z26: "15 16 5 14 / 20 8 5 / 22 1 21 12 20",
@@ -118,7 +116,6 @@
     visited.add("0,0");
     grid[1][1] = 1;
 
-    // Generate a connected maze using randomized DFS.
     while (stack.length > 0) {
       const [x, y] = stack[stack.length - 1];
 
@@ -299,7 +296,6 @@
     const nextX = signal.x + delta[0];
     const nextY = signal.y + delta[1];
 
-    // Any wall collision fails the current attempt.
     if (
       nextX < 0 ||
       nextY < 0 ||
@@ -311,7 +307,6 @@
       return;
     }
 
-    // Exactly one movement per player input.
     signal.x = nextX;
     signal.y = nextY;
 
@@ -340,7 +335,6 @@
   function handleDirection(direction) {
     if (currentStage !== 1 || mazeFailed) return;
 
-    // First input starts the timer and moves one cell.
     if (!hackStarted) {
       hackStarted = true;
       startHackClock();
@@ -400,69 +394,29 @@
   // STAGE 02: CIPHER DECODERS
   // ==================================================
 
-  // MORSE CODE
-  // Supports letters, numbers, punctuation and word separators.
-  // One space separates symbols.
-  // Two or more spaces or / separates words.
-
   function decodeMorse(input) {
     const morseMap = {
-      ".-": "A",
-      "-...": "B",
-      "-.-.": "C",
-      "-..": "D",
-      ".": "E",
-      "..-.": "F",
-      "--.": "G",
-      "....": "H",
-      "..": "I",
-      ".---": "J",
-      "-.-": "K",
-      ".-..": "L",
-      "--": "M",
-      "-.": "N",
-      "---": "O",
-      ".--.": "P",
-      "--.-": "Q",
-      ".-.": "R",
-      "...": "S",
-      "-": "T",
-      "..-": "U",
-      "...-": "V",
-      ".--": "W",
-      "-..-": "X",
-      "-.--": "Y",
-      "--..": "Z",
+      ".-": "A", "-...": "B", "-.-.": "C",
+      "-..": "D", ".": "E", "..-.": "F",
+      "--.": "G", "....": "H", "..": "I",
+      ".---": "J", "-.-": "K", ".-..": "L",
+      "--": "M", "-.": "N", "---": "O",
+      ".--.": "P", "--.-": "Q", ".-.": "R",
+      "...": "S", "-": "T", "..-": "U",
+      "...-": "V", ".--": "W", "-..-": "X",
+      "-.--": "Y", "--..": "Z",
 
-      "-----": "0",
-      ".----": "1",
-      "..---": "2",
-      "...--": "3",
-      "....-": "4",
-      ".....": "5",
-      "-....": "6",
-      "--...": "7",
-      "---..": "8",
+      "-----": "0", ".----": "1", "..---": "2",
+      "...--": "3", "....-": "4", ".....": "5",
+      "-....": "6", "--...": "7", "---..": "8",
       "----.": "9",
 
-      ".-.-.-": ".",
-      "--..--": ",",
-      "..--..": "?",
-      ".----.": "'",
-      "-.-.--": "!",
-      "-..-.": "/",
-      "-.--.": "(",
-      "-.--.-": ")",
-      ".-...": "&",
-      "---...": ":",
-      "-.-.-.": ";",
-      "-...-": "=",
-      ".-.-.": "+",
-      "-....-": "-",
-      "..--.-": "_",
-      ".-..-.": "\"",
-      "...-..-": "$",
-      ".--.-.": "@"
+      ".-.-.-": ".", "--..--": ",", "..--..": "?",
+      ".----.": "'", "-.-.--": "!", "-..-.": "/",
+      "-.--.": "(", "-.--.-": ")", ".-...": "&",
+      "---...": ":", "-.-.-.": ";", "-...-": "=",
+      ".-.-.": "+", "-....-": "-", "..--.-": "_",
+      ".-..-.": "\"", "...-..-": "$", ".--.-.": "@"
     };
 
     const cleanInput = input
@@ -474,7 +428,6 @@
       throw Error("ENTER MORSE CODE FIRST.");
     }
 
-    // Normalize line breaks into word separators.
     const normalized = cleanInput.replace(/\n+/g, " / ");
 
     const words = normalized.split(/\s*\/\s*|\s{2,}/);
@@ -494,7 +447,6 @@
     }).filter(Boolean).join(" ");
   }
 
-  // A1Z26
   function decodeA1(input) {
     const clean = input.trim();
 
@@ -526,7 +478,6 @@
       .join(" ");
   }
 
-  // CAESAR CIPHER
   function shiftText(input, amount) {
     return input.replace(/[a-z]/gi, (character) => {
       const base = character === character.toUpperCase()
@@ -539,7 +490,6 @@
     });
   }
 
-  // ATBASH
   function decodeAtbash(input) {
     return input.replace(/[a-z]/gi, (character) => {
       const base = character === character.toUpperCase()
@@ -552,7 +502,6 @@
     });
   }
 
-  // BINARY
   function decodeBinary(input) {
     const clean = input.trim().replace(/[,;\r\n]+/g, " ");
 
@@ -571,7 +520,6 @@
     }).join("");
   }
 
-  // ASCII DECIMAL
   function decodeAscii(input) {
     const clean = input.trim().replace(/[,;\r\n]+/g, " ");
 
@@ -594,7 +542,6 @@
     }).join("");
   }
 
-  // HEXADECIMAL
   function decodeHex(input) {
     const clean = input
       .replace(/0x/gi, "")
@@ -616,7 +563,6 @@
       .join("");
   }
 
-  // VIGENERE
   function decodeVigenere(input, key = "KEY") {
     let index = 0;
 
@@ -634,7 +580,6 @@
     });
   }
 
-  // MAIN DECODER
   function decode(type, input) {
     switch (type) {
       case "morse":
@@ -691,35 +636,34 @@
   });
 
   // DECRYPT
-  // The actual answer is NEVER displayed here.
-  // The decoded message is checked internally.
+  // Any valid decoded message proceeds to fragment recovery.
+  // The complete message is never shown at this stage.
 
   $("#decryptBtn").addEventListener("click", () => {
     $("#decodeError").textContent = "";
 
     try {
-      decoded = decode(
+      const result = decode(
         $("#cipherType").value,
         $("#cipherInput").value
-      ).trim();
+      );
+
+      decoded = result.trim();
 
       $("#copyDecoded").disabled = true;
 
-      // Keep the decrypted message sealed.
+      if (!decoded) {
+        throw Error("THE DECODED MESSAGE IS EMPTY. ENTER A VALID MESSAGE.");
+      }
+
       $("#decodedText").textContent =
         "CONTENT SEALED // FRAGMENT RECOVERY REQUIRED";
 
-      // Only the correct mission phrase unlocks Stage 03.
-      if (decoded.toUpperCase() === SECRET_PHRASE) {
-        toast("TRANSMISSION VERIFIED");
+      toast("TRANSMISSION DECODED");
 
-        updateProgress(3);
+      updateProgress(3);
 
-        initPuzzle();
-      } else {
-        $("#decodeError").textContent =
-          "MESSAGE DOES NOT MATCH THE REQUIRED TRANSMISSION. CHECK THE CIPHER AND INPUT.";
-      }
+      initPuzzle();
 
     } catch (error) {
       decoded = "";
@@ -730,8 +674,6 @@
     }
   });
 
-  // Copy remains disabled in mission mode so the answer
-  // cannot be copied directly from the decryption terminal.
   $("#copyDecoded").disabled = true;
 
   $("#copyDecoded").addEventListener("click", () => {
@@ -739,24 +681,29 @@
   });
 
   // ==================================================
-  // STAGE 03: RECTANGULAR TEXT FRAGMENT PUZZLE
+  // STAGE 03: DYNAMIC RECTANGULAR TEXT FRAGMENT PUZZLE
   // ==================================================
 
   let pieces = [];
   let activeDrag = null;
+  let puzzleColumns = 3;
+  let puzzleRows = 2;
 
-  // Six fragments that reconstruct OPEN THE VAULT.
-  const fragmentCuts = [0, 2, 5, 7, 9, 11];
+  // Divide ANY decoded message into up to six fragments.
+  // Short messages simply use fewer fragments.
 
   function splitRecoveredMessage(message) {
-    const cuts = [
-      ...fragmentCuts,
-      message.length
-    ];
+    const count = Math.min(6, message.length);
+    const fragments = [];
 
-    return fragmentCuts.map((start, index) =>
-      message.slice(start, cuts[index + 1])
-    );
+    for (let i = 0; i < count; i++) {
+      const start = Math.floor(i * message.length / count);
+      const end = Math.floor((i + 1) * message.length / count);
+
+      fragments.push(message.slice(start, end));
+    }
+
+    return fragments;
   }
 
   function shuffleArray(array) {
@@ -788,15 +735,23 @@
 
     recoveredMessage = decoded.trim();
 
+    if (!recoveredMessage) {
+      console.error("No decoded message available for puzzle.");
+      return;
+    }
+
     const fragments = splitRecoveredMessage(recoveredMessage);
 
+    puzzleColumns = 3;
+    puzzleRows = Math.ceil(fragments.length / puzzleColumns);
+
     board.style.gridTemplateColumns =
-      "repeat(3, minmax(0, 1fr))";
+      `repeat(${puzzleColumns}, minmax(0, 1fr))`;
 
     board.style.gridTemplateRows =
-      "repeat(2, minmax(0, 1fr))";
+      `repeat(${puzzleRows}, minmax(0, 1fr))`;
 
-    // Create six empty rectangular slots.
+    // Create the exact number of slots required.
     fragments.forEach((fragment, index) => {
       const slot = document.createElement("div");
 
@@ -815,7 +770,6 @@
       board.appendChild(slot);
     });
 
-    // Shuffle the six fragments.
     const shuffled = shuffleArray(
       fragments.map((text, index) => ({
         text,
@@ -833,8 +787,8 @@
       tile.type = "button";
       tile.className = "text-fragment";
 
-      // The fragment is displayed, not the full answer.
-      tile.textContent = text.trim();
+      // Show the fragment, never the complete decoded message.
+      tile.textContent = text.trim() || "␠";
 
       tile.dataset.index = String(index);
 
@@ -916,7 +870,7 @@
 
     updatePuzzleStatus();
 
-    if (pieces.length === 6 && pieces.every(piece => piece.placed)) {
+    if (pieces.length > 0 && pieces.every(piece => piece.placed)) {
       completeRecovery();
     }
   }
@@ -955,9 +909,6 @@
       document.body.appendChild(tile);
     });
   }
-
-  // Global pointer movement keeps dragging reliable even
-  // when the pointer moves outside the fragment itself.
 
   document.addEventListener("pointermove", (event) => {
     if (!activeDrag) return;
@@ -1000,18 +951,27 @@
     }
 
     const col = Math.min(
-      2,
-      Math.max(0, Math.floor((x - rect.left) / (rect.width / 3)))
+      puzzleColumns - 1,
+      Math.max(
+        0,
+        Math.floor((x - rect.left) / (rect.width / puzzleColumns))
+      )
     );
 
     const row = Math.min(
-      1,
-      Math.max(0, Math.floor((y - rect.top) / (rect.height / 2)))
+      puzzleRows - 1,
+      Math.max(
+        0,
+        Math.floor((y - rect.top) / (rect.height / puzzleRows))
+      )
     );
 
-    const targetIndex = row * 3 + col;
+    const targetIndex = row * puzzleColumns + col;
 
-    if (targetIndex === record.index && !record.placed) {
+    if (
+      targetIndex === record.index &&
+      !record.placed
+    ) {
       placeFragment(record);
     } else {
       resetDraggedTile(record);
@@ -1041,7 +1001,6 @@
       `${count} / ${pieces.length} PLACED`;
   }
 
-  // Shuffle only when no fragments have been placed.
   $("#shufflePuzzle").addEventListener("click", () => {
     if (currentStage !== 3) return;
 
@@ -1066,7 +1025,7 @@
     $("#recoveryTitle").textContent =
       "TRANSMISSION RECOVERED";
 
-    // This is the FIRST time the complete message is shown.
+    // The full decoded message is revealed only now.
     $("#recoveryAnswer").textContent =
       recoveredMessage;
 
@@ -1075,7 +1034,6 @@
     $("#recoveryContinue").onclick = () => {
       $("#recoveryModal").classList.remove("show");
 
-      // No second code or password is required.
       updateProgress(4);
 
       $("#finalFeedback").textContent =
