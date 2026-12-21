@@ -1,35 +1,88 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d0b">
+
   <title>DE-CIPHER // Restricted Access</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
+
   <div class="scanlines"></div>
+
+  <!-- HEADER -->
+
   <header class="topbar">
-    <a class="brand" href="#" aria-label="DE-CIPHER home"><span class="brand-mark">D/</span> DE-CIPHER</a>
-    <div class="top-meta"><span class="live-dot"></span> SECURE CONNECTION <span class="meta-divider">/</span> SESSION <span id="sessionId">DC-0000</span></div>
+    <a class="brand" href="#" aria-label="DE-CIPHER home">
+      <span class="brand-mark">D/</span> DE-CIPHER
+    </a>
+
+    <div class="top-meta">
+      <span class="live-dot"></span>
+      SECURE CONNECTION
+      <span class="meta-divider">/</span>
+      SESSION
+      <span id="sessionId">DC-0000</span>
+    </div>
   </header>
 
   <main>
+
+    <!-- INTRO SCREEN -->
+
     <section id="intro" class="screen active">
-      <div class="eyebrow"><span class="tiny-square"></span> CLASSIFIED // RESTRICTED ACCESS</div>
+
+      <div class="eyebrow">
+        <span class="tiny-square"></span>
+        CLASSIFIED // RESTRICTED ACCESS
+      </div>
+
       <div class="hero-grid">
+
         <div class="hero-copy">
+
           <p class="overline">INDEPENDENT DECRYPTION DIVISION</p>
-          <h1>THE TRUTH<br>IS <em>ENCRYPTED.</em></h1>
-          <p class="hero-desc">An intercepted transmission is locked behind four security protocols. Navigate the system, decode the message and recover the final authorization key.</p>
-          <button id="startBtn" class="primary-btn">INITIALIZE MISSION <span>↗</span></button>
-          <div class="hero-foot"><span>4 SECURITY PROTOCOLS</span><span>EST. 3–5 MIN</span><span>NO ACCOUNT REQUIRED</span></div>
+
+          <h1>
+            THE TRUTH<br>
+            IS <em>ENCRYPTED.</em>
+          </h1>
+
+          <p class="hero-desc">
+            An intercepted transmission is locked behind four security
+            protocols. Navigate the system, decode the message and recover
+            the final authorization key.
+          </p>
+
+          <button id="startBtn" class="primary-btn">
+            INITIALIZE MISSION <span>↗</span>
+          </button>
+
+          <div class="hero-foot">
+            <span>4 SECURITY PROTOCOLS</span>
+            <span>EST. 3–5 MIN</span>
+            <span>NO ACCOUNT REQUIRED</span>
+          </div>
+
         </div>
+
         <div class="terminal-art" aria-hidden="true">
-          <div class="terminal-head"><span>SYS_MONITOR // 04</span><span class="terminal-status">● ONLINE</span></div>
+
+          <div class="terminal-head">
+            <span>SYS_MONITOR // 04</span>
+            <span class="terminal-status">● ONLINE</span>
+          </div>
+
           <div class="terminal-lines">
             <p><b>&gt;</b> incoming_transmission.exe</p>
             <p class="muted">&gt; origin: [REDACTED]</p>
@@ -37,84 +90,475 @@
             <p><b>&gt;</b> integrity check <span class="ok">PASSED</span></p>
             <p><b>&gt;</b> access protocol required_</p>
           </div>
-          <div class="signal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="terminal-bottom"><span>ENCRYPTED CHANNEL</span><span>256-BIT</span></div>
+
+          <div class="signal">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <div class="terminal-bottom">
+            <span>ENCRYPTED CHANNEL</span>
+            <span>256-BIT</span>
+          </div>
+
         </div>
+
       </div>
     </section>
+
+
+    <!-- MISSION SCREEN -->
 
     <section id="mission" class="screen">
+
       <div class="mission-head">
-        <div><div class="eyebrow">MISSION CONTROL / ACTIVE</div><h2>OPERATION: <em>DE-CIPHER</em></h2></div>
-        <div class="mission-tag">CLASSIFICATION: <b>TOP SECRET</b></div>
+
+        <div>
+          <div class="eyebrow">MISSION CONTROL / ACTIVE</div>
+          <h2>OPERATION: <em>DE-CIPHER</em></h2>
+        </div>
+
+        <div class="mission-tag">
+          CLASSIFICATION: <b>TOP SECRET</b>
+        </div>
+
       </div>
+
+
+      <!-- PROGRESS NAVIGATION -->
+
       <nav class="progress" aria-label="Mission stages">
-        <div class="progress-step current" data-step="1"><span>01</span><b>ENTRY</b></div>
+
+        <div class="progress-step current" data-step="1">
+          <span>01</span>
+          <b>ENTRY</b>
+        </div>
+
         <div class="progress-line"></div>
-        <div class="progress-step locked" data-step="2"><span>02</span><b>DECRYPT</b></div>
+
+        <div class="progress-step locked" data-step="2">
+          <span>02</span>
+          <b>DECRYPT</b>
+        </div>
+
         <div class="progress-line"></div>
-        <div class="progress-step locked" data-step="3"><span>03</span><b>RECOVER</b></div>
+
+        <div class="progress-step locked" data-step="3">
+          <span>03</span>
+          <b>RECOVER</b>
+        </div>
+
         <div class="progress-line"></div>
-        <div class="progress-step locked" data-step="4"><span>04</span><b>EXTRACT</b></div>
+
+        <div class="progress-step locked" data-step="4">
+          <span>04</span>
+          <b>EXTRACT</b>
+        </div>
+
       </nav>
 
+
+      <!-- STAGE 01: ENTRY PROTOCOL -->
+
       <article id="stage1" class="stage-panel active">
-        <div class="stage-heading"><div><p class="overline">PROTOCOL 01 / NAVIGATION</p><h3>ENTRY <em>PROTOCOL</em></h3></div><span class="stage-number">01—04</span></div>
-        <div class="hazard-instruction"><strong>IMPORTANT — READ BEFORE STARTING</strong><span>Touching any wall or blocked cell will immediately reset the entire board. One mistake means starting this circuit again.</span></div><p class="stage-intro">Guide the signal from IN to OUT using the arrow keys or on-screen controls. This is one single circuit board. The signal moves only when you press a direction.</p>
+
+        <div class="stage-heading">
+
+          <div>
+            <p class="overline">PROTOCOL 01 / NAVIGATION</p>
+            <h3>ENTRY <em>PROTOCOL</em></h3>
+          </div>
+
+          <span class="stage-number">01—04</span>
+
+        </div>
+
+        <div class="hazard-instruction">
+          <strong>IMPORTANT — READ BEFORE STARTING</strong>
+          <span>
+            Touching any wall or blocked cell will immediately reset the
+            entire board. One mistake means starting this circuit again.
+          </span>
+        </div>
+
+        <p class="stage-intro">
+          Guide the signal from IN to OUT using the arrow keys or on-screen
+          controls. This is one single circuit board. The signal moves only
+          when you press a direction.
+        </p>
+
         <div class="game-layout">
+
           <div class="path-board-wrap">
-            <div class="board-label"><span>VLSI CIRCUIT BREAKER // LIVE SIGNAL</span><span id="pathStatus">SIGNAL STANDBY</span></div>
-            <div id="pathBoard" class="circuit-board" aria-label="Moving signal circuit maze"></div>
+
+            <div class="board-label">
+              <span>VLSI CIRCUIT BREAKER // LIVE SIGNAL</span>
+              <span id="pathStatus">SIGNAL STANDBY</span>
+            </div>
+
+            <div
+              id="pathBoard"
+              class="circuit-board"
+              aria-label="Moving signal circuit maze"
+            ></div>
+
             <div class="path-controls">
-              <div class="key-hint">STEER THE MOVING SIGNAL <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></div>
+
+              <div class="key-hint">
+                STEER THE MOVING SIGNAL
+                <kbd>↑</kbd>
+                <kbd>↓</kbd>
+                <kbd>←</kbd>
+                <kbd>→</kbd>
+              </div>
+
               <div class="dpad">
                 <button data-dir="up" aria-label="Move up">↑</button>
-                <div><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
+
+                <div>
+                  <button data-dir="left" aria-label="Move left">←</button>
+                  <button data-dir="down" aria-label="Move down">↓</button>
+                  <button data-dir="right" aria-label="Move right">→</button>
+                </div>
               </div>
+
             </div>
           </div>
-          <aside class="game-aside"><div class="aside-label">OBJECTIVE</div><div class="objective-icon">⌁</div><h4>VLSI CIRCUIT BREAKER</h4><p>Guide the signal from IN to OUT. It moves one cell per key press. Touching any wall resets this single board.</p><div class="stat-row"><span>ROUND</span><b id="levelCount">01 / 01</b></div><div class="stat-row"><span>TIME LEFT</span><b id="timeCount">60 SEC</b></div><div class="stat-row"><span>STEPS</span><b id="moveCount">00</b></div><button id="resetPath" class="ghost-btn">↻ RESTART BOARD</button></aside>
+
+
+          <aside class="game-aside">
+
+            <div class="aside-label">OBJECTIVE</div>
+
+            <div class="objective-icon">⌁</div>
+
+            <h4>VLSI CIRCUIT BREAKER</h4>
+
+            <p>
+              Guide the signal from IN to OUT. It moves one cell per key
+              press. Touching any wall resets this single board.
+            </p>
+
+            <div class="stat-row">
+              <span>ROUND</span>
+              <b id="levelCount">01 / 01</b>
+            </div>
+
+            <div class="stat-row">
+              <span>TIME LEFT</span>
+              <b id="timeCount">60 SEC</b>
+            </div>
+
+            <div class="stat-row">
+              <span>STEPS</span>
+              <b id="moveCount">00</b>
+            </div>
+
+            <button id="resetPath" class="ghost-btn">
+              ↻ RESTART BOARD
+            </button>
+
+          </aside>
+
         </div>
       </article>
+
+
+      <!-- STAGE 02: DECRYPTION TERMINAL -->
 
       <article id="stage2" class="stage-panel">
-        <div class="stage-heading"><div><p class="overline">PROTOCOL 02 / TRANSLATION</p><h3>DECRYPTION <em>TERMINAL</em></h3></div><span class="stage-number">02—04</span></div>
-        <p class="stage-intro">An encrypted transmission has been recovered. Select its cipher, enter the encoded text and reveal the original message.</p>
-        <div class="decoder-grid">
-          <div class="decoder-main">
-            <label for="cipherType">ENCRYPTION FORMAT</label>
-            <select id="cipherType">
-              <option value="morse">Morse Code</option><option value="a1z26">A1Z26</option><option value="binary">Binary (ASCII)</option><option value="caesar">Caesar Cipher (+3)</option><option value="atbash">Atbash Cipher</option><option value="ascii">ASCII (decimal)</option><option value="hex">Hexadecimal (ASCII)</option><option value="vigenere">Vigenère (key: KEY)</option>
-            </select>
-            <label for="cipherInput">ENCRYPTED TRANSMISSION</label>
-            <textarea id="cipherInput" rows="4" spellcheck="false" placeholder="Enter your encrypted message here..."></textarea>
-            <div class="input-foot"><span>INPUT ACCEPTED // TEXT ONLY</span><button id="exampleBtn" class="text-btn">LOAD EXAMPLE ↗</button></div>
-            <button id="decryptBtn" class="primary-btn full">DECRYPT TRANSMISSION <span>↗</span></button>
-            <div id="decodeError" class="error-message" role="alert"></div>
+
+        <div class="stage-heading">
+
+          <div>
+            <p class="overline">PROTOCOL 02 / TRANSLATION</p>
+            <h3>DECRYPTION <em>TERMINAL</em></h3>
           </div>
-          <div class="decoder-output"><div class="output-head"><span>DECRYPTED OUTPUT</span><span class="output-dot"></span></div><div id="decodedText" class="decoded-text">AWAITING INPUT<span class="cursor">_</span></div><button id="copyDecoded" class="ghost-btn" disabled>▣ MESSAGE SEALED</button><div class="output-note">TRANSMISSION VERIFIED // CONTENT SEALED UNTIL FRAGMENT RECOVERY.</div></div>
+
+          <span class="stage-number">02—04</span>
+
+        </div>
+
+        <p class="stage-intro">
+          An encrypted transmission has been recovered. Select its cipher,
+          enter the encoded text and reveal the original message.
+        </p>
+
+        <div class="decoder-grid">
+
+          <div class="decoder-main">
+
+            <label for="cipherType">ENCRYPTION FORMAT</label>
+
+            <select id="cipherType">
+              <option value="morse">Morse Code</option>
+              <option value="a1z26">A1Z26</option>
+              <option value="binary">Binary (ASCII)</option>
+              <option value="caesar">Caesar Cipher (+3)</option>
+              <option value="atbash">Atbash Cipher</option>
+              <option value="ascii">ASCII (decimal)</option>
+              <option value="hex">Hexadecimal (ASCII)</option>
+              <option value="vigenere">Vigenère (key: KEY)</option>
+            </select>
+
+
+            <label for="cipherInput">ENCRYPTED TRANSMISSION</label>
+
+            <textarea
+              id="cipherInput"
+              rows="4"
+              spellcheck="false"
+              placeholder="Enter your encrypted message here..."
+            ></textarea>
+
+            <div class="input-foot">
+              <span>INPUT ACCEPTED // TEXT ONLY</span>
+              <button id="exampleBtn" class="text-btn">
+                LOAD EXAMPLE ↗
+              </button>
+            </div>
+
+            <button id="decryptBtn" class="primary-btn full">
+              DECRYPT TRANSMISSION <span>↗</span>
+            </button>
+
+            <div
+              id="decodeError"
+              class="error-message"
+              role="alert"
+            ></div>
+
+          </div>
+
+
+          <div class="decoder-output">
+
+            <div class="output-head">
+              <span>DECRYPTED OUTPUT</span>
+              <span class="output-dot"></span>
+            </div>
+
+            <div id="decodedText" class="decoded-text">
+              AWAITING INPUT<span class="cursor">_</span>
+            </div>
+
+            <button id="copyDecoded" class="ghost-btn" disabled>
+              ▣ MESSAGE SEALED
+            </button>
+
+            <div class="output-note">
+              TRANSMISSION VERIFIED // CONTENT SEALED UNTIL FRAGMENT RECOVERY.
+            </div>
+
+          </div>
+
         </div>
       </article>
+
+
+      <!-- STAGE 03: MESSAGE RECOVERY -->
 
       <article id="stage3" class="stage-panel">
-        <div class="stage-heading"><div><p class="overline">PROTOCOL 03 / TEXT RECOVERY</p><h3>MESSAGE <em>RECOVERY</em></h3></div><span class="stage-number">03—04</span></div>
-        <p class="stage-intro">The decrypted transmission has been split into six rectangular text fragments. Drag each fragment into its correct position to reconstruct the message.</p>
-        <div class="puzzle-topline"><span>MESSAGE FRAGMENTS // 6 PIECES</span><span id="puzzleStatus">0 / 6 PLACED</span></div>
+
+        <div class="stage-heading">
+
+          <div>
+            <p class="overline">PROTOCOL 03 / TEXT RECOVERY</p>
+            <h3>MESSAGE <em>RECOVERY</em></h3>
+          </div>
+
+          <span class="stage-number">03—04</span>
+
+        </div>
+
+        <p class="stage-intro">
+          The decrypted transmission has been split into six rectangular
+          text fragments. Drag each fragment into its correct position
+          to reconstruct the message.
+        </p>
+
+        <div class="puzzle-topline">
+          <span>MESSAGE FRAGMENTS // 6 PIECES</span>
+          <span id="puzzleStatus">0 / 6 PLACED</span>
+        </div>
+
         <div class="puzzle-layout">
-          <div class="puzzle-board-area"><div id="puzzleBoard" class="puzzle-board"></div><div class="puzzle-help">DRAG EACH RECTANGULAR FRAGMENT INTO ITS MATCHING SLOT</div></div>
-          <div class="piece-tray"><div class="tray-head">SCRAMBLED FRAGMENTS <span>01—06</span></div><div id="pieceTray" class="piece-tray-inner"></div><div class="puzzle-tip">The complete message remains hidden until every fragment is correctly placed.</div><button id="shufflePuzzle" class="ghost-btn">↻ SHUFFLE FRAGMENTS</button></div>
+
+          <div class="puzzle-board-area">
+
+            <div
+              id="puzzleBoard"
+              class="puzzle-board text-puzzle-board"
+            ></div>
+
+            <div class="puzzle-help">
+              DRAG EACH RECTANGULAR FRAGMENT INTO ITS MATCHING SLOT
+            </div>
+
+          </div>
+
+
+          <div class="piece-tray">
+
+            <div class="tray-head">
+              SCRAMBLED FRAGMENTS
+              <span>01—06</span>
+            </div>
+
+            <div id="pieceTray" class="piece-tray-inner"></div>
+
+            <div class="puzzle-tip">
+              The complete message remains hidden until every fragment
+              is correctly placed.
+            </div>
+
+            <button id="shufflePuzzle" class="ghost-btn">
+              ↻ SHUFFLE FRAGMENTS
+            </button>
+
+          </div>
+
         </div>
       </article>
 
+
+      <!-- STAGE 04: FINAL EXTRACTION -->
+
       <article id="stage4" class="stage-panel">
-        <div class="stage-heading"><div><p class="overline">PROTOCOL 04 / AUTHENTICATION</p><h3>FINAL <em>EXTRACTION</em></h3></div><span class="stage-number">04—04</span></div>
-        <div class="final-card"><div class="final-lock">◈</div><p class="overline">ALL PREVIOUS PROTOCOLS COMPLETED</p><h3>EXTRACTION <em>COMPLETE.</em></h3><p class="stage-intro">The recovered message has been authenticated. All security protocols have been cleared.</p><div class="final-access-state"><span class="final-access-dot"></span><strong>ACCESS GRANTED</strong><small>DE-CIPHER OPERATION SUCCESSFUL // CONNECTION SECURED</small></div><div id="finalFeedback" class="final-feedback good">✓ MISSION COMPLETED</div></div>
+
+        <div class="stage-heading">
+
+          <div>
+            <p class="overline">PROTOCOL 04 / AUTHENTICATION</p>
+            <h3>FINAL <em>EXTRACTION</em></h3>
+          </div>
+
+          <span class="stage-number">04—04</span>
+
+        </div>
+
+        <div class="final-card">
+
+          <div class="final-lock">◈</div>
+
+          <p class="overline">ALL PREVIOUS PROTOCOLS COMPLETED</p>
+
+          <h3>EXTRACTION <em>COMPLETE.</em></h3>
+
+          <p class="stage-intro">
+            The recovered message has been authenticated. All security
+            protocols have been cleared.
+          </p>
+
+          <div class="final-access-state">
+
+            <span class="final-access-dot"></span>
+
+            <strong>ACCESS GRANTED</strong>
+
+            <small>
+              DE-CIPHER OPERATION SUCCESSFUL // CONNECTION SECURED
+            </small>
+
+          </div>
+
+          <div id="finalFeedback" class="final-feedback good">
+            ✓ MISSION COMPLETED
+          </div>
+
+        </div>
       </article>
-      <div class="mission-footer"><span>DE-CIPHER SYSTEMS © 2026</span><span>CONNECTION ENCRYPTED <i class="live-dot"></i></span></div>
+
+
+      <!-- FOOTER -->
+
+      <div class="mission-footer">
+        <span>DE-CIPHER SYSTEMS © 2026</span>
+        <span>
+          CONNECTION ENCRYPTED
+          <i class="live-dot"></i>
+        </span>
+      </div>
+
     </section>
+
   </main>
+
+
+  <!-- STAGE 03 RECOVERY MODAL -->
+
+  <div
+    id="recoveryModal"
+    class="recovery-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="recoveryTitle"
+  >
+
+    <div class="recovery-modal-content">
+
+      <div class="recovery-status">
+        ✓ TRANSMISSION RECOVERED
+      </div>
+
+      <h2 id="recoveryTitle">
+        TRANSMISSION RECOVERED
+      </h2>
+
+      <div class="recovery-answer-label">
+        YOUR RECOVERED ANSWER
+      </div>
+
+      <div
+        id="recoveryAnswer"
+        class="recovery-answer"
+        aria-live="polite"
+      ></div>
+
+      <button id="recoveryContinue" class="primary-btn">
+        CONTINUE TO EXTRACTION <span>↗</span>
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- TOAST -->
+
   <div id="toast" class="toast" role="status"></div>
-  <div id="successOverlay" class="success-overlay"><div class="success-box"><div class="success-symbol">✓</div><p class="overline">SECURITY PROTOCOL CLEARED</p><h3>ACCESS <em>GRANTED.</em></h3><p id="successText">Proceeding to next protocol...</p><button id="continueBtn" class="primary-btn">CONTINUE <span>↗</span></button></div></div>
+
+
+  <!-- SUCCESS OVERLAY -->
+
+  <div id="successOverlay" class="success-overlay">
+
+    <div class="success-box">
+
+      <div class="success-symbol">✓</div>
+
+      <p class="overline">SECURITY PROTOCOL CLEARED</p>
+
+      <h3>ACCESS <em>GRANTED.</em></h3>
+
+      <p id="successText">
+        Proceeding to next protocol...
+      </p>
+
+      <button id="continueBtn" class="primary-btn">
+        CONTINUE <span>↗</span>
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- APPLICATION SCRIPT -->
+
   <script src="/app.js"></script>
+
 </body>
 </html>
