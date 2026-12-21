@@ -29,3 +29,38 @@
 .tray-piece{overflow:visible}
 .puzzle-tip{line-height:1.7}
 @media(max-width:520px){.circuit-board{padding:4px;gap:1px}.circuit-cell{font-size:5px}.dpad button{width:36px;height:32px}}
+
+
+/* Stage 03 — rectangular draggable text fragments */
+#puzzleBoard.text-puzzle-board,.puzzle-board{
+  width:min(100%,650px);aspect-ratio:3/2;gap:9px;padding:10px;
+  background:#07100a;border:1px dashed #42634b;overflow:visible;
+}
+.text-puzzle-slot{
+  position:relative;min-width:0;min-height:0;border:1px dashed #46634d;
+  background:linear-gradient(145deg,#0d1a11,#09120c);display:flex;
+  align-items:center;justify-content:center;padding:8px;
+}
+.text-puzzle-slot.filled{border:1px solid #59c77b;background:#142d1c;box-shadow:inset 0 0 18px #55d77a18}
+.slot-number{position:absolute;top:7px;left:9px;color:#668471;font:9px var(--mono);letter-spacing:1px}
+.slot-placeholder{color:#3f5947;font:9px var(--mono);letter-spacing:.7px;text-align:center}
+.text-fragment-holder{min-width:0;min-height:66px;display:flex}
+.text-fragment{
+  width:100%;min-height:66px;border:1px solid #4b9b60;background:linear-gradient(145deg,#173b25,#102619);
+  color:#caffd5;font:clamp(16px,2.4vw,23px) var(--mono);font-weight:bold;letter-spacing:1px;
+  cursor:grab;touch-action:none;box-shadow:0 5px 14px #0007;transition:border-color .15s,background .15s;
+}
+.text-fragment:hover{border-color:#a4ffb9;background:#1d4a2d}
+.text-fragment.dragging{cursor:grabbing;opacity:.96;box-shadow:0 12px 28px #000b;transform:scale(1.03)}
+.text-fragment.placed{cursor:default;width:100%;height:100%;min-height:0;border:0;background:transparent;box-shadow:none;color:#aaffbd;font-size:clamp(15px,2vw,21px)}
+.text-puzzle-slot .text-fragment.placed{position:absolute;inset:5px;display:grid;place-items:center}
+.final-access-state{margin:28px auto 10px;padding:24px 14px;border:1px solid #3b8050;background:#102619;display:flex;flex-direction:column;align-items:center;gap:10px}
+.final-access-state strong{font:22px var(--mono);letter-spacing:2px;color:var(--green)}
+.final-access-state small{font:9px/1.6 var(--mono);letter-spacing:.7px;color:#86a28e}
+.final-access-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 16px var(--green)}
+@media(max-width:520px){
+  #puzzleBoard.text-puzzle-board,.puzzle-board{gap:5px;padding:6px}
+  .text-puzzle-slot{padding:4px}
+  .slot-placeholder{font-size:7px}
+  .text-fragment,.text-fragment-holder{min-height:58px}
+}
